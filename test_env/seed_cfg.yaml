@@ -16,3 +16,4 @@ tables:
   - name: fks_table_child2
   - name: fks_table_child20
   - name: fks_table
+  - name: showcase
