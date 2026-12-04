@@ -45,6 +45,12 @@ func TestLookup(t *testing.T) {
 		require.Contains(t, data.Beer["hop"], genF())
 	})
 
+	t.Run("tests that composed names work 4", func(t *testing.T) {
+		genF := generator.Lookup[string]("qwerty", "beer_hop_qwerty")
+		require.NotNil(t, genF)
+		require.Contains(t, data.Beer["hop"], genF())
+	})
+
 	t.Run("tests that the same context can generate more than one type - string", func(t *testing.T) {
 		genF := generator.Lookup[string]("beer", "alcohol")
 		require.NotNil(t, genF)

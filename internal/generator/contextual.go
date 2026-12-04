@@ -22,7 +22,7 @@ type bucket[C BucketKey] map[string]map[string]func() C
 // same generator to all types it can be generated to.
 // Instead, I'm grouping all numbers into a `float64` bucket and it's up to the caller to handle the casts. I expect
 // possible problems from generation of large int64 that exceed the integer representation of a float64 and from
-// uint64.
+// uint64. Rounding might also be problematic?
 // For now, and for simplicity sake I'll keep it as is and as new categories are added we'll see if this is fit for
 // purpose or is I need to re-write the whole thing.
 var categoriesByType = map[reflect.Type]any{
@@ -66,7 +66,7 @@ func Lookup[C BucketKey](table, column string) func() C {
 	traits := lookupTraits(b, tableKW)
 	if traits == nil {
 		if len(columnKW.tokens) > 0 {
-			f := Lookup[C](columnKW.tokens[0], strings.Join(columnKW.tokens[1:], ""))
+			f := Lookup[C](columnKW.tokens[0], strings.Join(columnKW.tokens[1:], "_"))
 			if f != nil {
 				return f
 			}
