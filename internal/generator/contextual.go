@@ -65,6 +65,13 @@ func Lookup[C BucketKey](table, column string) func() C {
 	columnKW := parseKeyword(column)
 	traits := lookupTraits(b, tableKW)
 	if traits == nil {
+		if len(columnKW.tokens) > 0 {
+			f := Lookup[C](columnKW.tokens[0], strings.Join(columnKW.tokens[1:], ""))
+			if f != nil {
+				return f
+			}
+		}
+
 		traits = lookupTraits(b, columnKW)
 		if traits == nil {
 			return nil
