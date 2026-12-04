@@ -1,7 +1,5 @@
 package generator
 
-// TODO: rename to random.go
-
 import (
 	"errors"
 	"fmt"
