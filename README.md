@@ -42,10 +42,12 @@ make dev_up
 ```
 
 ### Generated data
-At the moment the generated data is relationally correct but random which may not ideal to test products.
-This is my main priority at the moment but, while that is not done, one can use the `sqlFilter` described below to
-work around this limitation. As an example, the configuration below limits the column `name` of `table` to any of the
-names in the list, and the column `deleted_at` to a date in the given range:
+
+It can be purely random (default) or contextual (`useContextualData`) based on table name, column name and column
+type. It can also be manipulated with `sqlFilter` described below.
+
+As an example, the configuration below limits the column `name` of `table` to the list of names in the query, and the
+column `deleted_at` to a date in the given interval:
 ```yaml
   name: table0
   sqlFilter: |
@@ -114,12 +116,14 @@ maxRetries: 3
 outputPath: seed.sql
 dryRun: false
 seedAll: true
+useContextualData: false
 excludeTables:
   - table1
 tables:
   - name: table0
     maxRows: 100
     maxRetries: 3
+    useContextualData: false
     sqlFilter: |
       SELECT * FROM table0
       WHERE 
@@ -136,6 +140,7 @@ tables:
 | `outputPath` | `seed.sql` | File path for the seed script, or `stdout` to print to the stdout. |
 | `dryRun` | `false` | `true` generates the data but does not seed the DB. |
 | `seedAll` | `true` | `true` seeds all user tables under the given schema, `false` only seeds tables in `tables` |
+| `useContextualData` | `false` | Generates contextual data based on table and column names, e.g. a column named `name` in a table named `beers` the data generated is names of beers |
 | `excludeTables` | [] | List of table names to be excluded. Useful when SeedAll is set to true. |
 | `tables` | [] | Tables to seed if `seedAll` is `false` or, custom configuration for specific tables if `seedAll` is `true`. |
 | `tables[].name` | required | Table name without the schema prefix. |
@@ -187,7 +192,7 @@ WHERE
 - Amount of records generated depend on the amount of memory of the machine running the task - all generated data is
   kept in memory during the process
 - Partial Unique Indexes with conditions that use constants (e.g.: `column0 = 'val0'`) are likely to not be satisfied.
-  The reason for this limitation is because values for these conditions are generated randomly unless an `sqlFilter`
+  The reason for this limitation is because values for these conditions are random unless an `sqlFilter`
   is defined to manipulate the generation.
 - Self-referential foreign-keys are always set to `NULL`
 - Enums are the only user-define types supported
@@ -222,14 +227,17 @@ Check constraints and partial-index predicates essentially share the same capabi
   seeding process down.
 * If table `B` is referenced by `A`, e.g. a foreign key, `B` is seeded once with its own constraints, and seeded
   again along with `A` constraints.
+* When contextual data is enabled keep in mind that the generated values are limited which may limit the amount of
+  generated records in columns part of unique indexes
 
 
 ## Planned work
 
-- Plug in generators and improved table analysis so values can follow real domains instead being completely random
+- Plug in generators for contextual generators
 - Add support for type cast operations
 - Add support for serial ids
-- Cut the memory consumption
+- Reduce memory consumption
 - Add support for more Postgres types based on demand
 - Add support for range operators on more types
 - Investigate what would take to add support for basic functions like `UPPER`, `LOWER`, `CONCAT`, etc
+- Add config to control range of all timestamps generated?

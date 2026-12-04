@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/cprates/dbseeder/config"
 	"github.com/cprates/dbseeder/internal/ir"
 	"github.com/cprates/dbseeder/internal/postgres"
 )
@@ -15,13 +16,15 @@ type Postgres struct {
 	cache     sync.Map
 	db        *sql.DB
 	inspector *postgres.Inspector
+	cfg       config.Seeder
 }
 
-func NewPostgres(db *sql.DB) *Postgres {
+func NewPostgres(db *sql.DB, cfg config.Seeder) *Postgres {
 	return &Postgres{
 		cache:     sync.Map{},
 		db:        db,
 		inspector: postgres.NewInspector(db),
+		cfg:       cfg,
 	}
 }
 
@@ -177,7 +180,7 @@ func (p *Postgres) tableMetaToTable(ctx context.Context, meta postgres.TableMeta
 	pgCols := meta.Columns()
 	columns := make([]Column, len(pgCols))
 	for i, cd := range pgCols {
-		columns[i] = columnFromMetadata(cd)
+		columns[i] = p.columnFromMetadata(cd)
 	}
 
 	table := Table{
@@ -211,8 +214,8 @@ func (p *Postgres) tableMetaToTable(ctx context.Context, meta postgres.TableMeta
 		// expects ConCols and RefCols to be in the correct order
 		for i, col := range fk.ConCols {
 			rel.refs = append(rel.refs, ForeignKeyRef{
-				Col:           columnFromMetadata(col),
-				ReferencedCol: columnFromMetadata(fk.RefCols[i]),
+				Col:           p.columnFromMetadata(col),
+				ReferencedCol: p.columnFromMetadata(fk.RefCols[i]),
 			})
 		}
 	}
@@ -222,12 +225,12 @@ func (p *Postgres) tableMetaToTable(ctx context.Context, meta postgres.TableMeta
 	for _, con := range meta.UniqueIndexes() {
 		cols := make([]Column, len(con.ConCols))
 		for i, cd := range con.ConCols {
-			cols[i] = columnFromMetadata(cd)
+			cols[i] = p.columnFromMetadata(cd)
 		}
 		if con.PK {
 			table.constraints = append(
 				table.constraints,
-				newConPK(con.Name, columnsFromMetadata(con.ConCols), schema, name),
+				newConPK(con.Name, p.columnsFromMetadata(con.ConCols), schema, name),
 			)
 			continue
 		}
@@ -242,7 +245,7 @@ func (p *Postgres) tableMetaToTable(ctx context.Context, meta postgres.TableMeta
 		}
 		table.constraints = append(
 			table.constraints,
-			newConUniqueIdx(con.Name, columnsFromMetadata(con.ConCols), schema, name, cond),
+			newConUniqueIdx(con.Name, p.columnsFromMetadata(con.ConCols), schema, name, cond),
 		)
 	}
 
@@ -261,16 +264,16 @@ func (p *Postgres) tableMetaToTable(ctx context.Context, meta postgres.TableMeta
 	return table, nil
 }
 
-func columnsFromMetadata(cds []*postgres.ColumnMeta) []Column {
+func (p *Postgres) columnsFromMetadata(cds []*postgres.ColumnMeta) []Column {
 	cols := make([]Column, len(cds))
 	for i, cd := range cds {
-		cols[i] = columnFromMetadata(cd)
+		cols[i] = p.columnFromMetadata(cd)
 	}
 
 	return cols
 }
 
-func columnFromMetadata(cd *postgres.ColumnMeta) Column {
+func (p *Postgres) columnFromMetadata(cd *postgres.ColumnMeta) Column {
 	var newDomain func() ValueDomain
 	if cd.SupportsDomain() {
 		newDomain = func() ValueDomain {
@@ -278,12 +281,26 @@ func columnFromMetadata(cd *postgres.ColumnMeta) Column {
 		}
 	}
 
+	tableCfg := p.cfg.GetTableCfgBySimpleName(cd.TableName)
+	var valGenF func(*postgres.ColumnMeta) *postgres.Value
+	if tableCfg.GetUseContextualData() {
+		valGenF = cd.TypeDef.GetGenerator(cd)
+	} else {
+		valGenF = cd.TypeDef.GetGenerator(nil)
+	}
+
 	return Column{
 		name:     cd.Name,
 		nullable: bool(cd.Nullable),
-		// TODO: as performance goes, these indirections are far from ideal
 		generateVal: func() ColumnVal {
-			return cd.GenerateVal()
+			// to avoid collisions do not use default nor NULL for columns part of unique indexes
+			if cd.PKConstraint == nil && len(cd.UniqueIndexes) == 0 {
+				if v, ok := cd.NullOrDefVal(); ok {
+					return v
+				}
+			}
+
+			return valGenF(cd)
 		},
 		wrapValue: func(val any) ColumnVal {
 			return cd.WrapValue(val)
@@ -302,7 +319,7 @@ func (p *Postgres) getTableColumnsAdapter(ctx context.Context) func(schema, name
 		pgCols := tMeta.Columns()
 		columns := make([]Column, len(pgCols))
 		for i, cd := range pgCols {
-			columns[i] = columnFromMetadata(cd)
+			columns[i] = p.columnFromMetadata(cd)
 		}
 
 		return columns

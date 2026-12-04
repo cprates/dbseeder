@@ -31,3 +31,18 @@ CREATE TABLE unique_indexes_table (
 CREATE UNIQUE INDEX unique_indexes_table_idx1 ON unique_indexes_table (id);
 CREATE UNIQUE INDEX unique_indexes_table_idx2 ON unique_indexes_table (id, c1);
 CREATE UNIQUE INDEX unique_indexes_table_idx3 ON unique_indexes_table (deleted_at) WHERE (deleted_at IS NOT NULL AND c1 = c4);
+
+
+CREATE TABLE showcase (
+    id uuid PRIMARY KEY,
+    uuid text,
+    beer text UNIQUE,
+	beer_alcohol text,
+	beer_alcohol_2 integer,
+	beer_alcohol_3 double precision,
+	email text,
+	email_address text,
+	created_at timestamp,
+	updated_at timestamp,
+	deleted_at timestamp
+);

@@ -47,9 +47,10 @@ func TestConfig(t *testing.T) {
 				MaxRetries: defaultConfig.MaxRetries,
 				SeedAll:    &bTrue,
 				Tables: []*Table{{
-					Name:       "public.t1",
-					MaxRows:    defaultConfig.MaxRows,
-					MaxRetries: defaultConfig.MaxRetries,
+					Name:              "public.t1",
+					MaxRows:           defaultConfig.MaxRows,
+					MaxRetries:        defaultConfig.MaxRetries,
+					UseContextualData: new(false),
 				}},
 				OutputPath: defaultConfig.OutputPath,
 			},
@@ -140,7 +141,7 @@ func TestSeedAllTables(t *testing.T) {
 	t.Parallel()
 
 	t.Run("nil SeedAll defaults to true", func(t *testing.T) {
-		s := &Seeder{}
+		s := &Seeder{Tables: []*Table{{}}}
 		require.True(t, s.SeedAllTables())
 	})
 
@@ -156,6 +157,34 @@ func TestSeedAllTables(t *testing.T) {
 		s := &Seeder{SeedAll: &bSeedAll}
 		require.NoError(t, s.Validate())
 		require.True(t, s.SeedAllTables())
+	})
+}
+
+func TestUseContextualData(t *testing.T) {
+	t.Parallel()
+
+	t.Run("nil global UseContextualData defaults tables to false", func(t *testing.T) {
+		s := &Seeder{Tables: []*Table{{}}}
+		require.NoError(t, s.Validate())
+		require.False(t, *s.Tables[0].UseContextualData)
+	})
+
+	t.Run("false global UseContextualData defaults tables to false", func(t *testing.T) {
+		s := &Seeder{UseContextualData: false, Tables: []*Table{{}}}
+		require.NoError(t, s.Validate())
+		require.False(t, *s.Tables[0].UseContextualData)
+	})
+
+	t.Run("true global UseContextualData defaults tables to true", func(t *testing.T) {
+		s := &Seeder{UseContextualData: true, Tables: []*Table{{}}}
+		require.NoError(t, s.Validate())
+		require.True(t, *s.Tables[0].UseContextualData)
+	})
+
+	t.Run("tables UseContextualData are not overridden by global when set", func(t *testing.T) {
+		s := &Seeder{UseContextualData: true, Tables: []*Table{{UseContextualData: new(false)}}}
+		require.NoError(t, s.Validate())
+		require.False(t, *s.Tables[0].UseContextualData)
 	})
 }
 
@@ -178,6 +207,20 @@ func TestGetTableCfg(t *testing.T) {
 	require.Equal(t, &Table{Name: "schema.name2"}, cdr.GetTableCfg("schema.name2"))
 }
 
+func TestGetTableCfgBySimpleName(t *testing.T) {
+	t.Parallel()
+
+	cdr := &Seeder{
+		Schema: "schema",
+		Tables: []*Table{
+			{Name: "schema.name1"},
+			{Name: "schema.name2"},
+		},
+	}
+	require.Equal(t, &Table{Name: "schema.name1"}, cdr.GetTableCfgBySimpleName("name1"))
+	require.Equal(t, &Table{Name: "schema.name2"}, cdr.GetTableCfgBySimpleName("name2"))
+}
+
 func TestAddDefaultTable(t *testing.T) {
 	t.Parallel()
 
@@ -186,9 +229,10 @@ func TestAddDefaultTable(t *testing.T) {
 	cdr.AddDefaultTable("table1")
 	cfg := cdr.GetTableCfg("public.table1")
 	expectCfg := &Table{
-		Name:       "public.table1",
-		MaxRows:    defaultConfig.MaxRows,
-		MaxRetries: defaultConfig.MaxRetries,
+		Name:              "public.table1",
+		MaxRows:           defaultConfig.MaxRows,
+		MaxRetries:        defaultConfig.MaxRetries,
+		UseContextualData: new(false),
 	}
 	require.Equal(t, expectCfg, cfg)
 }
