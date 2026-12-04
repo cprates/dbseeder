@@ -3,6 +3,7 @@ package postgres
 import (
 	"database/sql"
 	"fmt"
+	"math/rand"
 )
 
 type TableName struct {
@@ -261,15 +262,27 @@ func (t *TableMeta) setCheckConstraints(cons []*ConstraintMeta) error {
 	return nil
 }
 
-func (c *ColumnMeta) GenerateVal() *Value {
-	// to avoid collisions do not use default nor NULL for columns part of unique indexes
-	if c.PKConstraint == nil && len(c.UniqueIndexes) == 0 {
-		if v, ok := nullOrDefVal(c); ok {
-			return v
+// NullOrDefVal has a 5% chance of returning a null value if the column is nullable, 10% chance of returning the
+// column default value if it has one, nothing for the rest.
+func (c *ColumnMeta) NullOrDefVal() (*Value, bool) {
+	// Give ~5% chances of a null when column is nullable
+	if c.Nullable {
+		if n := rand.Intn(99); n < 5 {
+			return &Value{_type: c.TypeDef}, true
 		}
 	}
 
-	return c.TypeDef.SubType.GenVal(c)
+	// Give ~10% chances of a default value when column has one configured
+	if c.DefaultVal != nil {
+		if n := rand.Intn(99); n < 10 {
+			return &Value{
+				value: DefValWrapper{V: c.DefaultVal},
+				_type: c.TypeDef,
+			}, true
+		}
+	}
+
+	return nil, false
 }
 
 func (c *ColumnMeta) WrapValue(val any) *Value {

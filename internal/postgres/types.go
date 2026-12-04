@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"math/rand"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -13,10 +12,8 @@ import (
 	"github.com/cprates/dbseeder/internal/generator"
 )
 
-// TODO: make generators a parameter so that one can easily config. different types of type generators
-
-// baseType is a base type used to wrap other types so that all types can have a default encode which quotes
-// values, e.g.: 'abcd'. Any type like numeric types should implement their own encoding method.
+// baseType is a base type used to wrap other types so that all types can have a default encode and cmp methods.
+// Any types that require their own version of these methods should implement their own.
 type baseType struct {
 	OID     OID
 	SubType interface {
@@ -75,6 +72,29 @@ func (b baseType) Cmp(l, r any) int {
 	}
 
 	return 1
+}
+
+// GetGenerator returns the generator for this type. If cm is not nil it tries to find a contextual generator. Or
+// returns a random generator if cm is nil or can't find a contextual generator.
+func (b baseType) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return b.SubType.GenVal
+	}
+
+	if subT, ok := b.SubType.(interface {
+		GetGenerator(*ColumnMeta) func(*ColumnMeta) *Value
+	}); ok {
+		return subT.GetGenerator(cm)
+	}
+
+	ctxGen := generator.Lookup[string](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return b.SubType.GenVal
 }
 
 // DefValWrapper wraps default values that are stored as SQL expressions in psqlColumnMeta, so that these are never
@@ -173,27 +193,6 @@ func (p *typeMap) get(oid OID) (baseType, bool) {
 	t, ok := (*p)[oid]
 
 	return t, ok
-}
-
-func nullOrDefVal(col *ColumnMeta) (*Value, bool) {
-	// Give ~5% chances of a null when column is nullable
-	if col.Nullable {
-		if n := rand.Intn(99); n < 5 {
-			return &Value{_type: col.TypeDef}, true
-		}
-	}
-
-	// Give ~10% chances of a default value when column has one configured
-	if col.DefaultVal != nil {
-		if n := rand.Intn(99); n < 10 {
-			return &Value{
-				value: DefValWrapper{V: col.DefaultVal},
-				_type: col.TypeDef,
-			}, true
-		}
-	}
-
-	return nil, false
 }
 
 func encodeRaw(oid OID, v any) ([]byte, error) {
