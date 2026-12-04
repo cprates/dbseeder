@@ -146,6 +146,7 @@ tables:
 | `tables[].name` | required | Table name without the schema prefix. |
 | `tables[].maxRows` | seeder `maxRows` | Overrides the row target for this table only. |
 | `tables[].maxRetries` | seeder `maxRetries` | Overrides the retry budget for this table only. |
+| `tables[].useContextualData` | `false` | Overrides the general config for this table only. | 
 | `tables[].sqlFilter` | empty | Optional SQL query that adds constraints on top of the schema to manipulate data generation. Empty means schema constraints only. |
 
 
