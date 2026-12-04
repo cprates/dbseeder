@@ -60,7 +60,7 @@ func seed(ctx context.Context, cmd *cli.Command) error {
 
 	lgr.Log("Starting...\n")
 	start := time.Now()
-	if err := seeder.New(cfg, seeder.NewPostgres(db.DB)).Seed(ctx); err != nil {
+	if err := seeder.New(cfg, seeder.NewPostgres(db.DB, cfg)).Seed(ctx); err != nil {
 		return cli.Exit(fmt.Errorf("failed to seed DB: %w", err), 1)
 	}
 
@@ -78,6 +78,7 @@ func loadSeedCfg(cmd *cli.Command) (config.Seeder, error) {
 		return cfg, nil
 	}
 
+	// load default config
 	cfg := config.Seeder{}
 	_ = cfg.Validate()
 

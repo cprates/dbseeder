@@ -21,6 +21,9 @@ type Table struct {
 	// the generated values for a column with `column IN (1, 2, 3)`.
 	// Check documentation for details and limitations.
 	SQLFilter string `yaml:"sqlFilter"`
+	// UseContextualData overrides general UseContextualData
+	// Defaults to false
+	UseContextualData *bool `yaml:"useContextualData"`
 }
 
 // Seeder is the set of configs for a DB seeder. An empty Seeder is a valid configuration with default values.
@@ -43,6 +46,9 @@ type Seeder struct {
 	// SeedAll seeds all user DBs under Schema.
 	// Defaults to true
 	SeedAll *bool `yaml:"seedAll"`
+	// UseContextualData generates contextual data based on table and column names.
+	// Defaults to false
+	UseContextualData bool `yaml:"useContextualData"`
 	// Tables is the list of all tables to be seeded. If SeedAll is true, defining a table here overwrites the default
 	// configuration.
 	Tables []*Table `yaml:"tables"`
@@ -100,33 +106,12 @@ func (s *Seeder) AddDefaultTable(name string) {
 	s.Tables = append(s.Tables, cfg)
 }
 
-func (t *Table) Validate(s *Seeder) error {
-	if t.MaxRows == 0 {
-		t.MaxRows = s.MaxRows
-	}
-	if t.MaxRows < 0 {
-		return errors.New("MaxRows must be >= 0")
-	}
-
-	if t.MaxRetries == 0 {
-		t.MaxRetries = s.MaxRetries
-	}
-	if t.MaxRetries < 0 {
-		return errors.New("MaxRetries must be >= 0")
-	}
-
-	t.Name = s.Schema + "." + t.Name
-
-	return nil
+func (s *Seeder) GetTableCfgBySimpleName(name string) *Table {
+	return s.GetTableCfg(s.Schema + "." + name)
 }
 
-func (t *Table) SimpleName() string {
-	parts := strings.Split(t.Name, ".")
-	return parts[1]
-}
-
-func (c *Seeder) GetTableCfg(fqName string) *Table {
-	for _, cfg := range c.Tables {
+func (s *Seeder) GetTableCfg(fqName string) *Table {
+	for _, cfg := range s.Tables {
 		if cfg.Name != fqName {
 			continue
 		}
@@ -181,4 +166,41 @@ func (s *Seeder) Validate() error {
 	}
 
 	return nil
+}
+
+func (t *Table) Validate(s *Seeder) error {
+	if t.MaxRows == 0 {
+		t.MaxRows = s.MaxRows
+	}
+	if t.MaxRows < 0 {
+		return errors.New("MaxRows must be >= 0")
+	}
+
+	if t.MaxRetries == 0 {
+		t.MaxRetries = s.MaxRetries
+	}
+	if t.MaxRetries < 0 {
+		return errors.New("MaxRetries must be >= 0")
+	}
+
+	if t.UseContextualData == nil {
+		t.UseContextualData = &s.UseContextualData
+	}
+
+	t.Name = s.Schema + "." + t.Name
+
+	return nil
+}
+
+func (t *Table) SimpleName() string {
+	parts := strings.Split(t.Name, ".")
+	return parts[1]
+}
+
+func (t *Table) GetUseContextualData() bool {
+	if t.UseContextualData == nil {
+		return false
+	}
+
+	return *t.UseContextualData
 }
