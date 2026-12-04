@@ -198,7 +198,8 @@ func (t *Table) SimpleName() string {
 }
 
 func (t *Table) GetUseContextualData() bool {
-	if t.UseContextualData == nil {
+	// t == nil is only to help with tests
+	if t == nil || t.UseContextualData == nil {
 		return false
 	}
 
