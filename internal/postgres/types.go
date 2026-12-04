@@ -87,13 +87,6 @@ func (b baseType) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
 		return subT.GetGenerator(cm)
 	}
 
-	ctxGen := generator.Lookup[string](cm.TableName, cm.Name)
-	if ctxGen != nil {
-		return func(*ColumnMeta) *Value {
-			return &Value{value: ctxGen(), _type: cm.TypeDef}
-		}
-	}
-
 	return b.SubType.GenVal
 }
 
@@ -271,10 +264,40 @@ func (p typeText) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenString(p.maxLen), _type: col.TypeDef}
 }
 
+func (t typeText) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[string](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
+}
+
 type typeVarChar struct{}
 
 func (typeVarChar) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenString(int(col.MaxLen.Int32)), _type: col.TypeDef}
+}
+
+func (t typeVarChar) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[string](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
 }
 
 type typeVarArrayChar struct{}
@@ -293,6 +316,21 @@ func (typeFixedLenChar) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: val, _type: col.TypeDef}
 }
 
+func (t typeFixedLenChar) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[string](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
+}
+
 type typeFixedLenCharArray struct{}
 
 func (typeFixedLenCharArray) GenVal(col *ColumnMeta) *Value {
@@ -303,10 +341,40 @@ func (typeFixedLenCharArray) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: val, _type: col.TypeDef}
 }
 
+func (t typeFixedLenCharArray) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[string](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
+}
+
 type typeDate struct{}
 
 func (typeDate) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenDate(), _type: col.TypeDef}
+}
+
+func (t typeDate) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[time.Time](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
 }
 
 func (p typeDate) Cmp(l, r any) int {
@@ -337,6 +405,21 @@ func (typeTimestamp) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenTimestamp(), _type: col.TypeDef}
 }
 
+func (t typeTimestamp) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[time.Time](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
+}
+
 func (p typeTimestamp) Cmp(l, r any) int {
 	return CmpTimes(l, r)
 }
@@ -351,6 +434,21 @@ func (typeTimestamptz) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenTimestamptz(), _type: col.TypeDef}
 }
 
+func (t typeTimestamptz) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[time.Time](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
+}
+
 func (p typeTimestamptz) Cmp(l, r any) int {
 	return CmpTimes(l, r)
 }
@@ -363,6 +461,21 @@ type typeInt2 struct{}
 
 func (typeInt2) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenInt16(), _type: col.TypeDef}
+}
+
+func (t typeInt2) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[float64](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: int16(ctxGen()), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
 }
 
 func (typeInt2) Encode(v any) ([]byte, error) {
@@ -383,6 +496,21 @@ func (typeInt4) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenInt32(), _type: col.TypeDef}
 }
 
+func (t typeInt4) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[float64](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: int32(ctxGen()), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
+}
+
 func (p typeInt4) Cmp(l, r any) int {
 	return CmpIntN(l, r, 32)
 }
@@ -399,6 +527,21 @@ type typeInt8 struct{}
 
 func (typeInt8) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenInt64(), _type: col.TypeDef}
+}
+
+func (t typeInt8) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[float64](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: int64(ctxGen()), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
 }
 
 func (typeInt8) Encode(v any) ([]byte, error) {
@@ -419,6 +562,21 @@ func (typeFloat4) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenFloat32(), _type: col.TypeDef}
 }
 
+func (t typeFloat4) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[float64](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: float32(ctxGen()), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
+}
+
 func (p typeFloat4) Cmp(l, r any) int {
 	return CmpFloat32(l, r)
 }
@@ -435,6 +593,21 @@ type typeFloat8 struct{}
 
 func (typeFloat8) GenVal(col *ColumnMeta) *Value {
 	return &Value{value: generator.GenFloat64(), _type: col.TypeDef}
+}
+
+func (t typeFloat8) GetGenerator(cm *ColumnMeta) func(*ColumnMeta) *Value {
+	if cm == nil {
+		return t.GenVal
+	}
+
+	ctxGen := generator.Lookup[float64](cm.TableName, cm.Name)
+	if ctxGen != nil {
+		return func(*ColumnMeta) *Value {
+			return &Value{value: ctxGen(), _type: cm.TypeDef}
+		}
+	}
+
+	return t.GenVal
 }
 
 func (typeFloat8) Encode(v any) ([]byte, error) {
