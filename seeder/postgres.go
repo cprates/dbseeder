@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/cprates/dbseeder/config"
 	"github.com/cprates/dbseeder/internal/ir"
 	"github.com/cprates/dbseeder/internal/postgres"
 )
@@ -15,16 +16,15 @@ type Postgres struct {
 	cache     sync.Map
 	db        *sql.DB
 	inspector *postgres.Inspector
-	// whether to use contextual value generators
-	useCtxGenerators bool
+	cfg       config.Seeder
 }
 
-func NewPostgres(db *sql.DB, useCtxGenerators bool) *Postgres {
+func NewPostgres(db *sql.DB, cfg config.Seeder) *Postgres {
 	return &Postgres{
-		cache:            sync.Map{},
-		db:               db,
-		inspector:        postgres.NewInspector(db),
-		useCtxGenerators: useCtxGenerators,
+		cache:     sync.Map{},
+		db:        db,
+		inspector: postgres.NewInspector(db),
+		cfg:       cfg,
 	}
 }
 
@@ -281,8 +281,9 @@ func (p *Postgres) columnFromMetadata(cd *postgres.ColumnMeta) Column {
 		}
 	}
 
+	tableCfg := p.cfg.GetTableCfgBySimpleName(cd.TableName)
 	var valGenF func(*postgres.ColumnMeta) *postgres.Value
-	if p.useCtxGenerators {
+	if tableCfg.GetUseContextualData() {
 		valGenF = cd.TypeDef.GetGenerator(cd)
 	} else {
 		valGenF = cd.TypeDef.GetGenerator(nil)
