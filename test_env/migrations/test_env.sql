@@ -42,6 +42,7 @@ CREATE TABLE showcase (
 	beer_alcohol_3 double precision,
 	email text,
 	email_address text,
+	gofakeit_int integer,
 	created_at timestamp,
 	updated_at timestamp,
 	deleted_at timestamp

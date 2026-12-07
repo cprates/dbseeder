@@ -12,23 +12,23 @@ import (
 
 type GofakeitFuncParam struct {
 	// Name is the name of the function in the gofakeit package
-	Name string
+	Name string `yaml:"name"`
 	// Value of the parameter `Name` according to gofakeit documentation
-	Value string
+	Value string `yaml:"value"`
 }
 
 // GofakeitFunc is used to lookup for a Gofakeit function
 type GofakeitFunc struct {
 	// Name is the Gofakeit function name
-	Name string
+	Name string `yaml:"name"`
 	// Params is the list of parameter to be passed to the gofakeit function `Name`
-	Params []GofakeitFuncParam
+	Params []GofakeitFuncParam `yaml:"params"`
 }
 
 // Column holds a set of configurations for a specific column
 type Column struct {
-	Name     string
-	Gofakeit *GofakeitFunc
+	Name     string        `yaml:"name"`
+	Gofakeit *GofakeitFunc `yaml:"goFakeit"`
 }
 
 type Table struct {
@@ -48,7 +48,7 @@ type Table struct {
 	UseContextualData *bool `yaml:"useContextualData"`
 	// Columns is an optional list of configurations targeting specific columns of this table. Columns not in this
 	// list are handled as usual
-	Columns []Column
+	Columns []Column `yaml:"columns"`
 }
 
 // Seeder is the set of configs for a DB seeder. An empty Seeder is a valid configuration with default values.
