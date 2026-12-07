@@ -257,13 +257,15 @@ Check constraints and partial-index predicates essentially share the same capabi
   again along with `A` constraints.
 * When contextual data is enabled keep in mind that the generated values are limited which may limit the amount of
   generated records in columns part of unique indexes
+* Types `SERIAL` are currently handles as a regular `INTEGER` which means that if the column is not unique it
+  may have duplicate values and it's values are not sequential. Didn't want to spend time simulating the a sequence
+  if it's of no use so if this is a problem for you, please open an issue and detail your use-case
 
 
 ## Planned work
 
 (not ordered by priority)
 
-- Add support for serial ids
 - Reduce memory consumption
 - Add support for more Postgres types based on demand
 - Add support for range operators on more types
