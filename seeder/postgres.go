@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/cprates/dbseeder/config"
+	"github.com/cprates/dbseeder/internal/generator"
 	"github.com/cprates/dbseeder/internal/ir"
 	"github.com/cprates/dbseeder/internal/postgres"
 )
@@ -283,7 +284,19 @@ func (p *Postgres) columnFromMetadata(cd *postgres.ColumnMeta) Column {
 
 	tableCfg := p.cfg.GetTableCfgBySimpleName(cd.TableName)
 	var valGenF func(*postgres.ColumnMeta) *postgres.Value
-	if tableCfg.GetUseContextualData() {
+
+	if colCfg := tableCfg.GetColumnCfg(cd.Name); colCfg != nil && colCfg.Gofakeit != nil {
+		fGen := generator.GofakeitF(colCfg.Gofakeit.Name, colCfg.Gofakeit.Params)
+		valGenF = func(*postgres.ColumnMeta) *postgres.Value {
+			val, err := fGen()
+			if err != nil {
+				panic(fmt.Errorf("generating value for table %s, column %s: %w", cd.TableName, cd.Name, err))
+			}
+
+			return cd.WrapValue(val)
+		}
+
+	} else if tableCfg.GetUseContextualData() {
 		valGenF = cd.TypeDef.GetGenerator(cd)
 	} else {
 		valGenF = cd.TypeDef.GetGenerator(nil)
