@@ -102,6 +102,21 @@ func TestTableConfig(t *testing.T) {
 			expectErr:   "MaxRetries must be >= 0",
 		},
 		{
+			description: "validates columns",
+			input: Table{
+				Name: "table1",
+				Columns: []Column{
+					{
+						Name: "c1",
+						Gofakeit: &GofakeitFunc{
+							Name: "do not exist",
+						},
+					},
+				},
+			},
+			expectErr: `column c1: unable to find gofakeit function "do not exist"`,
+		},
+		{
 			description: "no defaults when values are provided",
 			input: Table{
 				Name:       "table1",
@@ -109,9 +124,10 @@ func TestTableConfig(t *testing.T) {
 				MaxRetries: 2,
 			},
 			expectCfg: Table{
-				Name:       "public.table1",
-				MaxRows:    1,
-				MaxRetries: 2,
+				Name:              "public.table1",
+				MaxRows:           1,
+				MaxRetries:        2,
+				UseContextualData: new(false),
 			},
 		},
 	}
@@ -235,4 +251,109 @@ func TestAddDefaultTable(t *testing.T) {
 		UseContextualData: new(false),
 	}
 	require.Equal(t, expectCfg, cfg)
+}
+
+func TestGetUseContextualData(t *testing.T) {
+	t.Parallel()
+
+	t.Run("nil table defaults to false", func(t *testing.T) {
+		table := &Table{}
+		require.False(t, table.GetUseContextualData())
+	})
+
+	t.Run("nil UseContextualData defaults to false", func(t *testing.T) {
+		table := &Table{}
+		require.False(t, table.GetUseContextualData())
+	})
+
+	t.Run("Returns false when set to false", func(t *testing.T) {
+		table := &Table{UseContextualData: new(false)}
+		require.False(t, table.GetUseContextualData())
+	})
+
+	t.Run("Returns true when set to true", func(t *testing.T) {
+		table := &Table{UseContextualData: new(true)}
+		require.True(t, table.GetUseContextualData())
+	})
+}
+
+func TestColumnValidate(t *testing.T) {
+	t.Parallel()
+
+	testsSet := []struct {
+		description string
+		input       Column
+		expectErr   string
+	}{
+		{
+			description: "empty list of valid",
+		},
+		{
+			description: "unknown function errors",
+			input: Column{
+				Name: "c1",
+				Gofakeit: &GofakeitFunc{
+					Name: "do not exist",
+				},
+			},
+			expectErr: `unable to find gofakeit function "do not exist"`,
+		},
+		{
+			description: "unknown function param",
+			input: Column{
+				Name: "c1",
+				Gofakeit: &GofakeitFunc{
+					Name: "number",
+					Params: []GofakeitFuncParam{{
+						Name: "do not exist",
+					}},
+				},
+			},
+			expectErr: `parameter "do not exist" no supported by function "number"`,
+		},
+		{
+			description: "existing function with existing params works",
+			input: Column{
+				Name: "c1",
+				Gofakeit: &GofakeitFunc{
+					Name: "number",
+					Params: []GofakeitFuncParam{
+						{
+							Name:  "min",
+							Value: "0",
+						},
+						{
+							Name:  "max",
+							Value: "1",
+						},
+					},
+				},
+			},
+		},
+	}
+	for _, test := range testsSet {
+		t.Run(test.description, func(t *testing.T) {
+			t.Parallel()
+
+			err := test.input.Validate()
+			if test.expectErr != "" {
+				require.Error(t, err)
+				require.Contains(t, err.Error(), test.expectErr)
+				return
+			}
+
+			require.NoError(t, err)
+		})
+	}
+}
+
+func TestGetColumnCfg(t *testing.T) {
+	t.Parallel()
+
+	tableCfg := &Table{Columns: []Column{
+		{Name: "col1"},
+		{Name: "col2"},
+	}}
+	require.Nil(t, tableCfg.GetColumnCfg("colx"))
+	require.Equal(t, &Column{Name: "col2"}, tableCfg.GetColumnCfg("col2"))
 }
