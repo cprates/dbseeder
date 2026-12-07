@@ -309,6 +309,12 @@ func aExprToBet(qCtx *queryContext, expr *nodes.A_Expr) ir.Expression {
 			return ir.Not(inExpr)
 		}
 		return inExpr
+	// case nodes.AEXPR_OP_ANY:
+	// TODO: for this tool it is equivalent to IN. But ANY supports arrays, e.g.:
+	// - c1::text = ANY ((ARRAY['VALUE0'::character varying, 'VALUE1'::character varying])::text[])
+	// And can be combined with operators. e.g.:
+	// - WHERE (id = ANY ('{1, 2}')) IS NOT TRUE
+	// - LIKE ANY('{val0,val1,%valn%}');
 	default:
 		panic(fmt.Sprintf("unsupported expression kind: %d", expr.Kind))
 	}
@@ -408,6 +414,8 @@ func nodeToBetOperand(qCtx *queryContext, node nodes.Node) ir.Operand {
 		default:
 			return ir.NewOperandConstant(nodes.NodeToString(operand.Val))
 		}
+	case *nodes.TypeCast:
+		return nodeToBetOperand(qCtx, operand.Arg)
 	default:
 		panic(fmt.Sprintf("unsupported operand: %T", node))
 	}

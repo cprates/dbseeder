@@ -833,3 +833,64 @@ WHERE EXISTS (
 		require.Equal(t, expectedExpr, expr)
 	})
 }
+
+func TestCast(t *testing.T) {
+	t.Parallel()
+
+	setupQ := `
+DROP TABLE IF EXISTS cast_test;
+CREATE TABLE cast_test (
+	c1 text,
+	c2 boolean,
+	c3 integer
+);
+`
+
+	t.Run("constant cast a null", func(t *testing.T) {
+		inspect := setupTest(t, setupQ)
+		q := `SELECT * FROM cast_test WHERE c3 = NULL::integer;`
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		require.NoError(t, err)
+		expectedExpr := ir.Equal(
+			ir.NewOperandColumn("public", "cast_test", "c3"),
+			ir.OperandNil{},
+		)
+		require.Equal(t, expectedExpr, expr)
+	})
+
+	t.Run("constant cast to correct value type", func(t *testing.T) {
+		inspect := setupTest(t, setupQ)
+		q := `SELECT * FROM cast_test WHERE c2 = true::boolean;`
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		require.NoError(t, err)
+		expectedExpr := ir.Equal(
+			ir.NewOperandColumn("public", "cast_test", "c2"),
+			ir.NewOperandConstant("true"),
+		)
+		require.Equal(t, expectedExpr, expr)
+	})
+
+	t.Run("constant cast from a different type", func(t *testing.T) {
+		inspect := setupTest(t, setupQ)
+		q := `SELECT * FROM cast_test WHERE c1 = 42::text;`
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		require.NoError(t, err)
+		expectedExpr := ir.Equal(
+			ir.NewOperandColumn("public", "cast_test", "c1"),
+			ir.NewOperandConstant("42"),
+		)
+		require.Equal(t, expectedExpr, expr)
+	})
+
+	t.Run("column cast from a different type", func(t *testing.T) {
+		inspect := setupTest(t, setupQ)
+		q := `SELECT * FROM cast_test WHERE c1 = c3::text;`
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		require.NoError(t, err)
+		expectedExpr := ir.Equal(
+			ir.NewOperandColumn("public", "cast_test", "c1"),
+			ir.NewOperandColumn("public", "cast_test", "c3"),
+		)
+		require.Equal(t, expectedExpr, expr)
+	})
+}

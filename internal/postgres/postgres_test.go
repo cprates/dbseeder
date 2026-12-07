@@ -10,6 +10,26 @@ import (
 	"github.com/cprates/dbseeder/internal/postgres"
 )
 
+func TestCast(t *testing.T) {
+	q := "SELECT * FROM t WHERE t.ts = NULL::timestamptz;"
+	expr, err := postgres.ParseTest(context.Background(), q)
+	require.NoError(t, err)
+	expectedExpr := ir.Equal(
+		ir.NewOperandColumn("", "t", "ts"),
+		ir.OperandNil{},
+	)
+	require.Equal(t, expectedExpr, expr)
+
+	q = "SELECT * FROM t WHERE t.str = 42::text;"
+	expr, err = postgres.ParseTest(context.Background(), q)
+	require.NoError(t, err)
+	expectedExpr = ir.Equal(
+		ir.NewOperandColumn("", "t", "str"),
+		ir.NewOperandConstant("42"),
+	)
+	require.Equal(t, expectedExpr, expr)
+}
+
 func TestParseQueryWithoutExpressionEvaluatesToTrue(t *testing.T) {
 	q := "SELECT * FROM t;"
 	expr, err := postgres.ParseTest(context.Background(), q)
