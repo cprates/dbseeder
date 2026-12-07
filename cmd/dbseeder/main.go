@@ -19,6 +19,7 @@ func buildCMDs() *cli.Command {
 		Usage: "CLI tool to seed databases",
 		Commands: []*cli.Command{
 			seedCommand(),
+			gofakeitCommand(),
 		},
 	}
 }
