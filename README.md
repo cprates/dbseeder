@@ -260,7 +260,6 @@ Check constraints and partial-index predicates essentially share the same capabi
 
 ## Planned work
 
-- Plug in generators for contextual generators
 - Add support for type cast operations
 - Add support for serial ids
 - Reduce memory consumption
