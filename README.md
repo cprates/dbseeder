@@ -169,11 +169,14 @@ tables:
 
 ## Manipulating data generation
 
-At the moment the best way to manipulate data generation and express relationships between tables is by defining an
+The best way to manipulate data generation and express relationships between tables is by defining an
 `sqlFilter` query for the target table(s).
 
 The filter is to express constraints and relationships, not a query that is executed. The seeder does not read
-existing rows to satisfy it. 
+existing rows to satisfy it.
+
+Another supported way to manipulate the data generated per column is by using Gofakeit generators.
+Check in the configuration the column setting `goFakeit` for details.
 
 **Example 1**
 
