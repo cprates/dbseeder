@@ -3,9 +3,10 @@ package generator_test
 import (
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
 	"github.com/cprates/dbseeder/config"
 	"github.com/cprates/dbseeder/internal/generator"
-	"github.com/stretchr/testify/require"
 )
 
 func TestGofakeitF(t *testing.T) {
