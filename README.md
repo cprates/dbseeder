@@ -232,8 +232,6 @@ dbseeder gofakeit --list [$function-name]
   - Not supported: `text`, `varchar`, `boolean`, `uuid`, `json`
 - Functions (`CONCAT`, `UPPER`, etc) are not supported at all. This includes `sqlFilter`, check constraints, partial
   unique indexes, etc
-- Type casts. Note that, e.g. check constraints, that do not have a type cast originally may be converted, e.g.:
-  `column_timestamptz <> NULL` => `column_timestamptz <> NULL::timestamptz`
 - Catalogue names in table names are ignored - only schema is supported
 - `sqlFilter` main limitations and details
   - `ANY`, CTEs (`WITH`), `HAVING`
@@ -263,7 +261,8 @@ Check constraints and partial-index predicates essentially share the same capabi
 
 ## Planned work
 
-- Add support for type cast operations
+(not ordered by priority)
+
 - Add support for serial ids
 - Reduce memory consumption
 - Add support for more Postgres types based on demand
