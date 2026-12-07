@@ -6,8 +6,30 @@ import (
 	"os"
 	"strings"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"go.yaml.in/yaml/v4"
 )
+
+type GofakeitFuncParam struct {
+	// Name is the name of the function in the gofakeit package
+	Name string `yaml:"name"`
+	// Value of the parameter `Name` according to gofakeit documentation
+	Value string `yaml:"value"`
+}
+
+// GofakeitFunc is used to lookup for a Gofakeit function
+type GofakeitFunc struct {
+	// Name is the Gofakeit function name
+	Name string `yaml:"name"`
+	// Params is the list of parameter to be passed to the gofakeit function `Name`
+	Params []GofakeitFuncParam `yaml:"params"`
+}
+
+// Column holds a set of configurations for a specific column
+type Column struct {
+	Name     string        `yaml:"name"`
+	Gofakeit *GofakeitFunc `yaml:"goFakeit"`
+}
 
 type Table struct {
 	// Name is the name of the table this config targets
@@ -24,6 +46,9 @@ type Table struct {
 	// UseContextualData overrides general UseContextualData
 	// Defaults to false
 	UseContextualData *bool `yaml:"useContextualData"`
+	// Columns is an optional list of configurations targeting specific columns of this table. Columns not in this
+	// list are handled as usual
+	Columns []Column `yaml:"columns"`
 }
 
 // Seeder is the set of configs for a DB seeder. An empty Seeder is a valid configuration with default values.
@@ -187,6 +212,13 @@ func (t *Table) Validate(s *Seeder) error {
 		t.UseContextualData = &s.UseContextualData
 	}
 
+	for _, col := range t.Columns {
+		err := col.Validate()
+		if err != nil {
+			return fmt.Errorf("column %s: %w", col.Name, err)
+		}
+	}
+
 	t.Name = s.Schema + "." + t.Name
 
 	return nil
@@ -204,4 +236,44 @@ func (t *Table) GetUseContextualData() bool {
 	}
 
 	return *t.UseContextualData
+}
+
+func (t *Table) GetColumnCfg(name string) *Column {
+	if t == nil {
+		return nil
+	}
+
+	for _, cfg := range t.Columns {
+		if cfg.Name != name {
+			continue
+		}
+
+		return &cfg
+	}
+
+	return nil
+}
+
+func (c Column) Validate() error {
+	if c.Gofakeit != nil {
+		fInfo := gofakeit.GetFuncLookup(c.Gofakeit.Name)
+		if fInfo == nil {
+			return fmt.Errorf("unable to find gofakeit function %q", c.Gofakeit.Name)
+		}
+
+		for _, fParam := range c.Gofakeit.Params {
+			exists := false
+			for _, fp := range fInfo.Params {
+				if fParam.Name == fp.Field {
+					exists = true
+					break
+				}
+			}
+			if !exists {
+				return fmt.Errorf("parameter %q no supported by function %q", fParam.Name, c.Gofakeit.Name)
+			}
+		}
+	}
+
+	return nil
 }

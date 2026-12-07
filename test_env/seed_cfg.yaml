@@ -1,10 +1,11 @@
 ---
 logLevel: 0
 schema: public
-maxRows: 10000
-maxRetries: 5
+maxRows: 1000
+maxRetries: 10
 dryRun: false
 seedAll: false
+useContextualData: true
 tables:
   - name: unique_indexes_table
     sqlFilter: |
@@ -17,3 +18,12 @@ tables:
   - name: fks_table_child20
   - name: fks_table
   - name: showcase
+    columns:
+      - name: gofakeit_int
+        goFakeit:
+          name: number
+          params:
+            - name: min
+              value: 100
+            - name: max
+              value: 10000

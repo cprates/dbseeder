@@ -43,11 +43,14 @@ make dev_up
 
 ### Generated data
 
-It can be purely random (default) or contextual (`useContextualData`) based on table name, column name and column
-type. It can also be manipulated with `sqlFilter` described below.
+It can be
+* Purely random (default) based on column types
+* Contextual (enable with `useContextualData`) based on table name, column name and column type
+* Manipulated with [Gofakeit](https://github.com/brianvoe/gofakeit) functions (see config.)
+* Manipulated with `sqlFilter` described below
 
-As an example, the configuration below limits the column `name` of `table` to the list of names in the query, and the
-column `deleted_at` to a date in the given interval:
+As an example of `sqlFilter`, the configuration below limits the column `name` of `table` to the
+list of names in the query, and the column `deleted_at` to a date in the given interval:
 ```yaml
   name: table0
   sqlFilter: |
@@ -124,6 +127,13 @@ tables:
     maxRows: 100
     maxRetries: 3
     useContextualData: false
+    columns:
+      - name: column0
+        goFakeit:
+          name: number
+          params:
+            - name: min
+              value: 100
     sqlFilter: |
       SELECT * FROM table0
       WHERE 
@@ -148,6 +158,13 @@ tables:
 | `tables[].maxRetries` | seeder `maxRetries` | Overrides the retry budget for this table only. |
 | `tables[].useContextualData` | `false` | Overrides the general config for this table only. | 
 | `tables[].sqlFilter` | empty | Optional SQL query that adds constraints on top of the schema to manipulate data generation. Empty means schema constraints only. |
+| `tables[].columns[]` | empty | List of column specific configurations |
+| `tables[].columns[].name` | required | Name of the columns this configuration refers to |
+| `tables[].columns[].goFakeit` | empty | Configuration to manipulate generated data for this column with [Gofakeit](https://github.com/brianvoe/gofakeit) functions. Check [GoFakeit functions](#gofakeit-functions) for a list of existing functions and parameters |
+| `tables[].columns[].goFakeit.name` | required | Name of the Gofakeit function |
+| `tables[].columns[].goFakeit.params[]` | empty | List of parameters to the `name` function |
+| `tables[].columns[].goFakeit.params[].name` | required | Name of a supported parameter |
+| `tables[].columns[].goFakeit.params[].value` | required | Value for the `name` parameter |
 
 
 ## Manipulating data generation
@@ -187,6 +204,15 @@ WHERE
   AND users.created_at <= '2026-10-02T10:00:00'
   AND reviews.status = 'IN_PROGRESS';
 ```
+
+
+## GoFakeit functions
+
+Check the list of supported functions and their parameters with
+```bash
+dbseeder gofakeit --list [$function-name]
+```
+
 
 ## Main limitations
 
