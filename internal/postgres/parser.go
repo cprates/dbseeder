@@ -25,16 +25,16 @@ var (
 	}
 )
 
-func Parse(ctx context.Context, getTableF tableGetter, query string) (ir.Expression, error) {
-	return parse(ctx, false, getTableF, query)
+func Parse(ctx context.Context, getTableF tableGetter, schema, query string) (ir.Expression, error) {
+	return parse(ctx, false, getTableF, schema, query)
 }
 
 // ParseTest must be used for tests only.
-func ParseTest(ctx context.Context, query string) (ir.Expression, error) {
-	return parse(ctx, true, nil, query)
+func ParseTest(ctx context.Context, schema, query string) (ir.Expression, error) {
+	return parse(ctx, true, nil, schema, query)
 }
 
-func parse(ctx context.Context, test bool, getTableF tableGetter, query string) (ir.Expression, error) {
+func parse(ctx context.Context, test bool, getTableF tableGetter, schema, query string) (ir.Expression, error) {
 	stmts, err := parser.Parse(query)
 	if err != nil {
 		return nil, fmt.Errorf("parsing query: %w", err)
@@ -45,6 +45,7 @@ func parse(ctx context.Context, test bool, getTableF tableGetter, query string) 
 	}
 	qCtx := &queryContext{
 		ctx:        ctx,
+		schema:     schema,
 		test:       test,
 		getTableF:  getTableF,
 		scopeStack: queryScopeStack{},
@@ -401,6 +402,10 @@ func nodeToBetOperand(qCtx *queryContext, node nodes.Node) ir.Operand {
 		colID := columnIdentifierFromColumnRef(operand)
 		if colID.Name == AllColumnsIdentifier.Name {
 			return ir.NewOperandColumn("", "", colID.Name)
+		}
+		schema := colID.Schema
+		if schema == "" {
+			schema = qCtx.schema
 		}
 		schema, tableName := qCtx.lookupColumn(colID.Schema, colID.TableOrAlias, colID.Name)
 		return ir.NewOperandColumn(schema, tableName, colID.Name)
