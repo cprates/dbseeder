@@ -135,15 +135,15 @@ func genInserts(table postgres.TableMeta, script *strings.Builder, rows []Row) e
 		return nil
 	}
 
-	const stmt = "\nINSERT INTO \"%s\".\"%s\" (%s) VALUES\n"
+	const stmt = "\nINSERT INTO %s (%s) VALUES\n"
 	mustWrite := func(_ int, err error) {
 		if err != nil {
 			panic(err)
 		}
 	}
 	columns := rows[0].ColumnNames()
-	header := strings.Join(columns, ",")
-	mustWrite(fmt.Fprintf(script, stmt, table.Name().Schema(), table.Name().Simple(), header))
+	header := `"` + strings.Join(columns, `","`) + `"`
+	mustWrite(fmt.Fprintf(script, stmt, table.Name().QuotedFQ(), header))
 
 	for i, row := range rows {
 		mustWrite(1, script.WriteByte('('))
