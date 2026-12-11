@@ -131,10 +131,9 @@ func (i *Inspector) tableMetaByOID(ctx context.Context, schema string, oid OID) 
 	return tMeta, err
 }
 
-// TODO: could be replaced with a lookup on 'attrelid' if stored in table metadata.
 func (i *Inspector) tableNameByOID(ctx context.Context, oid OID) (string, error) {
 	var name string
-	err := i.db.GetContext(ctx, &name, fmt.Sprintf("SELECT '%d'::regclass;", oid))
+	err := i.db.GetContext(ctx, &name, `SELECT relname FROM pg_catalog.pg_class WHERE oid = $1`, oid)
 
 	return name, err
 }
@@ -187,7 +186,7 @@ WHERE
 	AND a.attrelid = $3::regclass;`
 
 	cols := make([]*ColumnMeta, 0)
-	err := i.db.SelectContext(ctx, &cols, q, tableName.Schema(), tableName.Simple(), tableName.FQ())
+	err := i.db.SelectContext(ctx, &cols, q, tableName.Schema(), tableName.Simple(), tableName.QuotedFQ())
 	if err != nil {
 		return nil, err
 	}
@@ -243,7 +242,7 @@ func (i *Inspector) getUniqueIndexes(
 ) ([]UniqueIndexMeta, error) {
 	q := `
 SELECT
-    i.indexrelid::regclass::text AS index_name,
+    ic.relname AS index_name,
     i.indisprimary AS is_pk,
     i.indisunique as is_unique,
     i.indpred IS NOT NULL AS is_partial,
@@ -252,7 +251,8 @@ SELECT
 FROM pg_catalog.pg_index i
 JOIN pg_catalog.pg_class c ON c.oid = i.indrelid
 JOIN pg_catalog.pg_namespace n ON c.relnamespace = n.oid
-JOIN pg_catalog.pg_indexes idxs ON idxs.indexname = i.indexrelid::regclass::text AND idxs.schemaname = n.nspname
+JOIN pg_catalog.pg_class ic ON ic.oid = i.indexrelid
+JOIN pg_catalog.pg_indexes idxs ON idxs.indexname = ic.relname AND idxs.schemaname = n.nspname
 WHERE
 	n.nspname = $1
 	AND c.relname = $2

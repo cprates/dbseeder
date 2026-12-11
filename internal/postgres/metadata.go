@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"math/rand"
+	"strings"
 )
 
 type TableName struct {
@@ -24,6 +25,16 @@ func (t TableName) Schema() string {
 // FQ returns the fully-qualified name of the table.
 func (t TableName) FQ() string {
 	return t.schema + "." + t.name
+}
+
+// QuotedFQ is needed because PostgreSQL treats unquoted identifiers as lowercase, while a name created with quotes
+// keeps that exact case.
+func (t TableName) QuotedFQ() string {
+	return quoteIdent(t.schema) + "." + quoteIdent(t.name)
+}
+
+func quoteIdent(ident string) string {
+	return `"` + strings.ReplaceAll(ident, `"`, `""`) + `"`
 }
 
 func (t TableName) String() string {

@@ -258,7 +258,7 @@ func (r *RowGenerator) procRange(expr ir.Expression) {
 	var constant string
 	switch op := operand.(type) {
 	case ir.OperandColumn, *ir.OperandColumn:
-		panic("range operators not supported between columns")
+		panic(fmt.Sprintf("range operators not supported between columns: %+v", op))
 	case ir.OperandNil, *ir.OperandNil:
 		panic("range operators not supported with NULL")
 	case ir.OperandConstant:

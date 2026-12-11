@@ -101,6 +101,53 @@ CREATE TABLE $name (
 	require.Equal(t, table+"_pkey", pkColumn.PKConstraint.Name)
 }
 
+func TestGetTableMetadata_QuotedIdentifiers(t *testing.T) {
+	t.Parallel()
+
+	parent := "TEST_" + strings.ToUpper(t.Name())
+	child := parent + "_CHILD"
+	setupQ := `
+DROP TABLE IF EXISTS "$child";
+DROP TABLE IF EXISTS "$parent";
+CREATE TABLE "$parent" (
+	"ID" integer PRIMARY KEY,
+	"C1" text
+);
+CREATE UNIQUE INDEX "$parent_C1_key" ON "$parent" ("C1");
+CREATE TABLE "$child" (
+	"ID" integer PRIMARY KEY,
+	"C0" integer REFERENCES "$parent" ("ID")
+);`
+	setupQ = strings.ReplaceAll(setupQ, "$parent", parent)
+	setupQ = strings.ReplaceAll(setupQ, "$child", child)
+	psql := setupTest(t, setupQ)
+
+	td, err := psql.Table(context.Background(), parent)
+	require.NoError(t, err)
+	require.Equal(t, parent, td.Name().Simple())
+	require.Equal(t, "ID", td.ColumnByName("ID").Name)
+	require.Equal(t, "C1", td.ColumnByName("C1").Name)
+
+	pk := td.PrimaryKey()
+	require.Len(t, pk, 1)
+	require.Equal(t, "ID", pk[0].Name)
+	require.Equal(t, parent+"_pkey", pk[0].PKConstraint.Name)
+
+	indexNames := make([]string, 0, len(td.UniqueIndexes()))
+	for _, idx := range td.UniqueIndexes() {
+		indexNames = append(indexNames, idx.Name)
+	}
+	require.ElementsMatch(t, []string{parent + "_pkey", parent + "_C1_key"}, indexNames)
+
+	childMeta, err := psql.Table(context.Background(), child)
+	require.NoError(t, err)
+	fks := childMeta.ForeignKeys()
+	require.Len(t, fks, 1)
+	require.Equal(t, parent, fks[0].RefTable.Name().Simple())
+	require.Equal(t, "ID", fks[0].RefCols[0].Name)
+	require.Equal(t, "C0", fks[0].ConCols[0].Name)
+}
+
 func TestGetTableMetadata_SingleFK(t *testing.T) {
 	t.Parallel()
 
