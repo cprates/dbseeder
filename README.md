@@ -264,10 +264,12 @@ Check constraints and partial-index predicates essentially share the same capabi
 
 ## Planned work
 
-(not ordered by priority)
+(in no specific order)
 
 - Reduce memory consumption
 - Add support for more Postgres types based on demand
 - Add support for range operators on more types
 - Investigate what would take to add support for basic functions like `UPPER`, `LOWER`, `CONCAT`, etc
 - Add config to control range of all timestamps generated?
+- Add support for MySQL/MariaDB
+- Add support for SQLite
