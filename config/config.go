@@ -81,7 +81,6 @@ type Seeder struct {
 	ExcludeTables []string `yaml:"excludeTables"`
 	// OutputPath is the path where to store the SQL script with the generated data. Set to 'stdout' to print to
 	// stdout.
-	// Defaults to seed.sql
 	OutputPath string `yaml:"outputPath"`
 	// DryRun generates the data without storing it in the DB when set to true.
 	// Defaults to false
@@ -93,7 +92,6 @@ var (
 		Schema:     "public",
 		MaxRows:    100,
 		MaxRetries: 3,
-		OutputPath: "seed.sql",
 	}
 )
 
@@ -165,10 +163,6 @@ func (s *Seeder) Validate() error {
 	}
 	if s.MaxRetries < 0 {
 		return errors.New("MaxRetries must be >= 0")
-	}
-
-	if s.OutputPath == "" {
-		s.OutputPath = defaultConfig.OutputPath
 	}
 
 	if s.SeedAll == nil {
