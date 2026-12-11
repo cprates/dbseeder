@@ -24,7 +24,6 @@ func TestConfig(t *testing.T) {
 				MaxRows:    defaultConfig.MaxRows,
 				MaxRetries: defaultConfig.MaxRetries,
 				SeedAll:    &bTrue,
-				OutputPath: defaultConfig.OutputPath,
 			},
 		},
 		{
@@ -52,7 +51,6 @@ func TestConfig(t *testing.T) {
 					MaxRetries:        defaultConfig.MaxRetries,
 					UseContextualData: new(false),
 				}},
-				OutputPath: defaultConfig.OutputPath,
 			},
 		},
 		{
