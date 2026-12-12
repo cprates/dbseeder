@@ -268,8 +268,8 @@ Check constraints and partial-index predicates essentially share the same capabi
 * If table `B` has a primary key whose check constraint allows only a few values (`id = 0 OR id = 1 OR id = 2 OR id = 3`)
   and table `A` references `B`, seeding `B` first can consume every possible key. `A` then has no parent row left to
   point at.
-* Low cardinality columns, such as `varchar(1)` or a unique index over a boolean, cause many retries and slow the
-  seeding process down.
+* Low cardinality columns, such as `varchar(1)` or a boolean result in many conflicts and slow the
+  seeding process down when part of unique indexes.
 * If table `B` is referenced by `A`, e.g. a foreign key, `B` is seeded once with its own constraints, and seeded
   again along with `A` constraints.
 * When contextual data is enabled keep in mind that the generated values are limited which may limit the amount of
