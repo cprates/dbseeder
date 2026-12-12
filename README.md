@@ -43,7 +43,7 @@ Seed `chinook`
 
 ```bash
 dbseeder seed \
-  --cfg ./test_env/seed_chinook.yaml \
+  --schema chinook \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 
@@ -51,7 +51,7 @@ Seed `jira`
 
 ```bash
 dbseeder seed \
-  --cfg ./test_env/seed_jira.yaml \
+  --schema jira \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 
@@ -59,8 +59,8 @@ dbseeder seed \
 ### Generated data
 
 It can be
-* Purely random (default) based on column types
-* Contextual (enable with `useContextualData`) based on table name, column name and column type
+* Contextual (default) based on table name, column name and column type
+* Purely random based on column types. Enable random by setting `useContextualData` to false
 * Manipulated with [Gofakeit](https://github.com/brianvoe/gofakeit) functions (see config.)
 * Manipulated with `sqlFilter` described below
 
@@ -136,14 +136,14 @@ maxRetries: 3
 outputPath: seed.sql
 dryRun: false
 seedAll: true
-useContextualData: false
+useContextualData: true
 excludeTables:
   - table1
 tables:
   - name: table0
     maxRows: 100
     maxRetries: 3
-    useContextualData: false
+    useContextualData: true
     columns:
       - name: column0
         goFakeit:
@@ -167,13 +167,13 @@ tables:
 | `outputPath` | `seed.sql` | File path for the seed script, or `stdout` to print to the stdout. |
 | `dryRun` | `false` | `true` generates the data but does not seed the DB. |
 | `seedAll` | `true` | `true` seeds all user tables under the given schema, `false` only seeds tables in `tables` |
-| `useContextualData` | `false` | Generates contextual data based on table and column names, e.g. a column named `name` in a table named `beers` the data generated is names of beers |
+| `useContextualData` | `true` | Generates contextual data based on table and column names, e.g. a column named `name` in a table named `beers` the data generated is names of beers |
 | `excludeTables` | [] | List of table names to be excluded. Useful when SeedAll is set to true. |
 | `tables` | [] | Tables to seed if `seedAll` is `false` or, custom configuration for specific tables if `seedAll` is `true`. |
 | `tables[].name` | required | Table name without the schema prefix. |
 | `tables[].maxRows` | seeder `maxRows` | Overrides the row target for this table only. |
 | `tables[].maxRetries` | seeder `maxRetries` | Overrides the retry budget for this table only. |
-| `tables[].useContextualData` | `false` | Overrides the general config for this table only. | 
+| `tables[].useContextualData` | seeder `useContextualData` | Overrides the general config for this table only. | 
 | `tables[].sqlFilter` | empty | Optional SQL query that adds constraints on top of the schema to manipulate data generation. Empty means schema constraints only. |
 | `tables[].columns[]` | empty | List of column specific configurations |
 | `tables[].columns[].name` | required | Name of the columns this configuration refers to |

@@ -44,7 +44,7 @@ type Table struct {
 	// Check documentation for details and limitations.
 	SQLFilter string `yaml:"sqlFilter"`
 	// UseContextualData overrides general UseContextualData
-	// Defaults to false
+	// Defaults to true
 	UseContextualData *bool `yaml:"useContextualData"`
 	// Columns is an optional list of configurations targeting specific columns of this table. Columns not in this
 	// list are handled as usual
@@ -72,8 +72,8 @@ type Seeder struct {
 	// Defaults to true
 	SeedAll *bool `yaml:"seedAll"`
 	// UseContextualData generates contextual data based on table and column names.
-	// Defaults to false
-	UseContextualData bool `yaml:"useContextualData"`
+	// Defaults to true
+	UseContextualData *bool `yaml:"useContextualData"`
 	// Tables is the list of all tables to be seeded. If SeedAll is true, defining a table here overwrites the default
 	// configuration.
 	Tables []*Table `yaml:"tables"`
@@ -166,8 +166,11 @@ func (s *Seeder) Validate() error {
 	}
 
 	if s.SeedAll == nil {
-		b := true
-		s.SeedAll = &b
+		s.SeedAll = new(true)
+	}
+
+	if s.UseContextualData == nil {
+		s.UseContextualData = new(true)
 	}
 
 	for _, tableCfg := range s.Tables {
@@ -203,7 +206,7 @@ func (t *Table) Validate(s *Seeder) error {
 	}
 
 	if t.UseContextualData == nil {
-		t.UseContextualData = &s.UseContextualData
+		t.UseContextualData = s.UseContextualData
 	}
 
 	for _, col := range t.Columns {
@@ -226,7 +229,7 @@ func (t *Table) SimpleName() string {
 func (t *Table) GetUseContextualData() bool {
 	// t == nil is only to help with tests
 	if t == nil || t.UseContextualData == nil {
-		return false
+		return true
 	}
 
 	return *t.UseContextualData

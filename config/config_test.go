@@ -9,7 +9,6 @@ import (
 func TestConfig(t *testing.T) {
 	t.Parallel()
 
-	bTrue := true
 	testsSet := []struct {
 		description string
 		input       Seeder
@@ -20,10 +19,11 @@ func TestConfig(t *testing.T) {
 			description: "no configured tables succeed",
 			input:       Seeder{},
 			expectCfg: Seeder{
-				Schema:     defaultConfig.Schema,
-				MaxRows:    defaultConfig.MaxRows,
-				MaxRetries: defaultConfig.MaxRetries,
-				SeedAll:    &bTrue,
+				Schema:            defaultConfig.Schema,
+				MaxRows:           defaultConfig.MaxRows,
+				MaxRetries:        defaultConfig.MaxRetries,
+				SeedAll:           new(true),
+				UseContextualData: new(true),
 			},
 		},
 		{
@@ -37,19 +37,19 @@ func TestConfig(t *testing.T) {
 		{
 			description: "default values are correct",
 			input: Seeder{
-				Schema: "public",
 				Tables: []*Table{{Name: "t1"}},
 			},
 			expectCfg: Seeder{
-				Schema:     defaultConfig.Schema,
-				MaxRows:    defaultConfig.MaxRows,
-				MaxRetries: defaultConfig.MaxRetries,
-				SeedAll:    &bTrue,
+				Schema:            defaultConfig.Schema,
+				MaxRows:           defaultConfig.MaxRows,
+				MaxRetries:        defaultConfig.MaxRetries,
+				SeedAll:           new(true),
+				UseContextualData: new(true),
 				Tables: []*Table{{
 					Name:              "public.t1",
 					MaxRows:           defaultConfig.MaxRows,
 					MaxRetries:        defaultConfig.MaxRetries,
-					UseContextualData: new(false),
+					UseContextualData: new(true),
 				}},
 			},
 		},
@@ -184,19 +184,19 @@ func TestUseContextualData(t *testing.T) {
 	})
 
 	t.Run("false global UseContextualData defaults tables to false", func(t *testing.T) {
-		s := &Seeder{UseContextualData: false, Tables: []*Table{{}}}
+		s := &Seeder{UseContextualData: new(false), Tables: []*Table{{}}}
 		require.NoError(t, s.Validate())
 		require.False(t, *s.Tables[0].UseContextualData)
 	})
 
 	t.Run("true global UseContextualData defaults tables to true", func(t *testing.T) {
-		s := &Seeder{UseContextualData: true, Tables: []*Table{{}}}
+		s := &Seeder{UseContextualData: new(true), Tables: []*Table{{}}}
 		require.NoError(t, s.Validate())
 		require.True(t, *s.Tables[0].UseContextualData)
 	})
 
 	t.Run("tables UseContextualData are not overridden by global when set", func(t *testing.T) {
-		s := &Seeder{UseContextualData: true, Tables: []*Table{{UseContextualData: new(false)}}}
+		s := &Seeder{UseContextualData: new(true), Tables: []*Table{{UseContextualData: new(false)}}}
 		require.NoError(t, s.Validate())
 		require.False(t, *s.Tables[0].UseContextualData)
 	})
