@@ -90,7 +90,8 @@ CREATE TABLE $name (
 	c_float8 float8 NOT NULL,
 	c_json json NOT NULL,
 	c_jsonb jsonb NOT NULL,
-	c_enum myenumtype NOT NULL
+	c_enum myenumtype NOT NULL,
+	c_oid oid NOT NULL
 );`, "$name", fqName))
 
 	nRows := 1000
