@@ -13,6 +13,10 @@ import (
 	"github.com/cprates/dbseeder/internal/postgres"
 )
 
+const (
+	defaultTestSchema = "public"
+)
+
 func TestEvalTypesCmp(t *testing.T) {
 	testsSet := []struct {
 		query  string
@@ -128,9 +132,9 @@ func TestEvalTypesCmp(t *testing.T) {
 
 	for _, test := range testsSet {
 		t.Run(test.query, func(t *testing.T) {
-			expr, err := postgres.ParseTest(context.Background(), test.query)
+			expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, test.query)
 			require.NoError(t, err)
-			match := expr.Eval(map[string]ir.Row{"t": test.row})
+			match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": test.row})
 			require.Equal(t, test.expect, match)
 		})
 	}
@@ -181,9 +185,9 @@ func TestEvalOperatorLT(t *testing.T) {
 
 	for _, test := range testsSet {
 		t.Run(test.query, func(t *testing.T) {
-			expr, err := postgres.ParseTest(context.Background(), test.query)
+			expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, test.query)
 			require.NoError(t, err)
-			match := expr.Eval(map[string]ir.Row{"t": test.row})
+			match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": test.row})
 			require.Equal(t, test.expect, match)
 		})
 	}
@@ -234,9 +238,9 @@ func TestEvalOperatorLE(t *testing.T) {
 
 	for _, test := range testsSet {
 		t.Run(test.query, func(t *testing.T) {
-			expr, err := postgres.ParseTest(context.Background(), test.query)
+			expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, test.query)
 			require.NoError(t, err)
-			match := expr.Eval(map[string]ir.Row{"t": test.row})
+			match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": test.row})
 			require.Equal(t, test.expect, match)
 		})
 	}
@@ -287,9 +291,9 @@ func TestEvalOperatorGT(t *testing.T) {
 
 	for _, test := range testsSet {
 		t.Run(test.query, func(t *testing.T) {
-			expr, err := postgres.ParseTest(context.Background(), test.query)
+			expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, test.query)
 			require.NoError(t, err)
-			match := expr.Eval(map[string]ir.Row{"t": test.row})
+			match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": test.row})
 			require.Equal(t, test.expect, match)
 		})
 	}
@@ -340,9 +344,9 @@ func TestEvalOperatorGE(t *testing.T) {
 
 	for _, test := range testsSet {
 		t.Run(test.query, func(t *testing.T) {
-			expr, err := postgres.ParseTest(context.Background(), test.query)
+			expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, test.query)
 			require.NoError(t, err)
-			match := expr.Eval(map[string]ir.Row{"t": test.row})
+			match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": test.row})
 			require.Equal(t, test.expect, match)
 		})
 	}
@@ -378,9 +382,9 @@ func TestEvalOperatorIn(t *testing.T) {
 
 	for _, test := range testsSet {
 		t.Run(test.query, func(t *testing.T) {
-			expr, err := postgres.ParseTest(context.Background(), test.query)
+			expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, test.query)
 			require.NoError(t, err)
-			match := expr.Eval(map[string]ir.Row{"t": test.row})
+			match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": test.row})
 			require.Equal(t, test.expect, match)
 		})
 	}
@@ -416,9 +420,9 @@ func TestEvalOperatorNotIn(t *testing.T) {
 
 	for _, test := range testsSet {
 		t.Run(test.query, func(t *testing.T) {
-			expr, err := postgres.ParseTest(context.Background(), test.query)
+			expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, test.query)
 			require.NoError(t, err)
-			match := expr.Eval(map[string]ir.Row{"t": test.row})
+			match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": test.row})
 			require.Equal(t, test.expect, match)
 		})
 	}
@@ -495,21 +499,21 @@ func (c typeString) Cmp(l, r any) int {
 func TestEvalBooleanPrecedenceIsRespected(t *testing.T) {
 	// no parentheses: F and T or T => T
 	q := "SELECT * FROM t WHERE (t.c1 IS NULL) AND (t.c1 IS NOT NULL) OR (t.c1 IS NOT NULL)"
-	expr, err := postgres.ParseTest(context.Background(), q)
+	expr, err := postgres.ParseTest(context.Background(), defaultTestSchema, q)
 	require.NoError(t, err)
-	match := expr.Eval(map[string]ir.Row{"t": {"c1": typeInt(42)}})
+	match := expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": {"c1": typeInt(42)}})
 	require.True(t, match)
 
 	// parentheses that do not change precedence: (F and T) or T => T
 	q = "SELECT * FROM t WHERE ((t.c1 IS NULL) AND (t.c1 IS NOT NULL)) OR (t.c1 IS NOT NULL)"
-	expr, err = postgres.ParseTest(context.Background(), q)
+	expr, err = postgres.ParseTest(context.Background(), defaultTestSchema, q)
 	require.NoError(t, err)
-	match = expr.Eval(map[string]ir.Row{"t": {"c1": typeInt(42)}})
+	match = expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": {"c1": typeInt(42)}})
 	require.True(t, match)
 
 	// parentheses that change precedence: F and (T or T) => F
 	q = "SELECT * FROM t WHERE (t.c1 IS NULL) AND ((t.c1 IS NOT NULL) OR (t.c1 IS NOT NULL))"
-	expr, err = postgres.ParseTest(context.Background(), q)
-	match = expr.Eval(map[string]ir.Row{"t": {"c1": typeInt(42)}})
+	expr, err = postgres.ParseTest(context.Background(), defaultTestSchema, q)
+	match = expr.Eval(map[string]ir.Row{defaultTestSchema + ".t": {"c1": typeInt(42)}})
 	require.False(t, match)
 }

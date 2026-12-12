@@ -12,6 +12,7 @@ import (
 )
 
 type Inspector struct {
+	schema       string
 	db           *sqlx.DB
 	cache        sync.Map
 	typeMap      typeMap
@@ -22,13 +23,10 @@ const (
 	TypeEnum = "enum"
 )
 
-var (
-	DefaultSchema = "public"
-)
-
 // New creates a new Postgres Inspector to inspect db.
-func NewInspector(db *sql.DB) *Inspector {
+func NewInspector(schema string, db *sql.DB) *Inspector {
 	return &Inspector{
+		schema:  schema,
 		db:      sqlx.NewDb(db, DriverName),
 		cache:   sync.Map{},
 		typeMap: newTypeMap(),
@@ -54,13 +52,13 @@ func (i *Inspector) Tables(ctx context.Context, schema string) ([]TableMeta, err
 
 // Table returns a table metadata for a table with name in the default schema "public".
 func (i *Inspector) Table(ctx context.Context, name string) (TableMeta, error) {
-	return i.TableWithSchema(ctx, DefaultSchema, name)
+	return i.TableWithSchema(ctx, i.schema, name)
 }
 
 // TableWithSchema is the same as Table but allows to specify the schema.
 func (i *Inspector) TableWithSchema(ctx context.Context, schema, name string) (TableMeta, error) {
 	if schema == "" {
-		schema = DefaultSchema
+		schema = i.schema
 	}
 	tableName := TableName{schema: schema, name: name}
 	if td, ok := i.cache.Load(tableName.FQ()); ok {

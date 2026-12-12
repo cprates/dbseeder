@@ -11,12 +11,10 @@ type (
 	queryScopeStack     []queryScopeStackItem
 )
 
+// lookup expects schema to not be empty.
 func (q queryScopeStack) lookup(schema, tableOrAlias, colName string) (string, string) {
 	// if tableOrAlias is given do the direct lookup in the current scope
 	if tableOrAlias != "" {
-		if schema == "" {
-			schema = DefaultSchema
-		}
 		for _, scope := range slices.Backward(q) {
 			tableSchema, tableName := scope.lookupByTableName(schema, tableOrAlias, colName)
 			if tableName != "" {
@@ -84,7 +82,8 @@ func (q queryScopeStackItem) lookupScope(colName string) (string, string) {
 }
 
 type queryContext struct {
-	ctx context.Context
+	ctx    context.Context
+	schema string
 	// used to make unit tests easier without the need for the getTableF
 	test       bool
 	getTableF  tableGetter
@@ -96,7 +95,7 @@ func (q *queryContext) addToScope(schema, tableName, tableAlias string) {
 		return
 	}
 	if schema == "" {
-		schema = DefaultSchema
+		schema = q.schema
 	}
 
 	table, err := q.getTableF(q.ctx, schema, tableName)
@@ -141,9 +140,11 @@ func (q *queryContext) popScope() {
 	q.scopeStack = q.scopeStack[0 : len(q.scopeStack)-1]
 }
 
+// lookupColumn expects schema to not be empty.
 func (q *queryContext) lookupColumn(schema, tableOrAlias, columnName string) (string, string) {
 	if q.test {
 		return schema, tableOrAlias
 	}
+
 	return q.scopeStack.lookup(schema, tableOrAlias, columnName)
 }

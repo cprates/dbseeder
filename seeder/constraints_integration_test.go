@@ -104,7 +104,7 @@ func TestConUniqueIdx(t *testing.T) {
 			t.Parallel()
 
 			psql := setupPgTest(t, test.dbSetup)
-			table, err := psql.GetTable(context.Background(), TestsSchema, test.table)
+			table, err := psql.GetTable(context.Background(), defaultTestSchema, test.table)
 			require.NoError(t, err)
 			test.run(t, &table)
 		})
@@ -157,7 +157,7 @@ func TestConPK(t *testing.T) {
 			t.Parallel()
 
 			psql := setupPgTest(t, test.dbSetup)
-			table, err := psql.GetTable(context.Background(), TestsSchema, test.table)
+			table, err := psql.GetTable(context.Background(), defaultTestSchema, test.table)
 			require.NoError(t, err)
 			test.run(t, &table)
 		})
@@ -213,7 +213,7 @@ func TestConNotNull(t *testing.T) {
 			t.Parallel()
 
 			psql := setupPgTest(t, test.dbSetup)
-			table, err := psql.GetTable(context.Background(), TestsSchema, test.table)
+			table, err := psql.GetTable(context.Background(), defaultTestSchema, test.table)
 			require.NoError(t, err)
 			test.run(t, &table)
 		})

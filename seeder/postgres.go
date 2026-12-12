@@ -24,7 +24,7 @@ func NewPostgres(db *sql.DB, cfg config.Seeder) *Postgres {
 	return &Postgres{
 		cache:     sync.Map{},
 		db:        db,
-		inspector: postgres.NewInspector(db),
+		inspector: postgres.NewInspector(cfg.Schema, db),
 		cfg:       cfg,
 	}
 }
@@ -69,7 +69,7 @@ func (p *Postgres) GetTable(ctx context.Context, schema, name string) (Table, er
 }
 
 func (p *Postgres) Parse(ctx context.Context, query string) (ir.Expression, error) {
-	return postgres.Parse(ctx, p.inspector.TableWithSchema, query)
+	return postgres.Parse(ctx, p.inspector.TableWithSchema, p.cfg.Schema, query)
 }
 
 // // GenSQLScript generates insert statements grouped by table wrapped in a transaction.
@@ -346,7 +346,7 @@ func (p *Postgres) buildPartialIndexCond(ctx context.Context, tableName, definit
 		return nil, fmt.Errorf("no where clause? Definition: %s", definition)
 	}
 	cond := "SELECT * FROM " + tableName + " WHERE" + definition[i+len(where):]
-	expr, err := postgres.Parse(ctx, p.inspector.TableWithSchema, cond)
+	expr, err := postgres.Parse(ctx, p.inspector.TableWithSchema, p.cfg.Schema, cond)
 
 	return expr, err
 }
@@ -358,7 +358,7 @@ func (p *Postgres) buildCheckCond(ctx context.Context, tableName, definition str
 		return nil, fmt.Errorf("no check clause? Definition: %s", definition)
 	}
 	cond := "SELECT * FROM " + tableName + " WHERE" + definition[i+len(where):]
-	expr, err := postgres.Parse(ctx, p.inspector.TableWithSchema, cond)
+	expr, err := postgres.Parse(ctx, p.inspector.TableWithSchema, p.cfg.Schema, cond)
 
 	return expr, err
 }
