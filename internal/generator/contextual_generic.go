@@ -19,25 +19,60 @@ var (
 		"phoneaddress":   traitsStringPhone,
 		"phonenumber":    traitsStringPhone,
 		"countrycode":    newFallbackStringTrait(gofakeit.CountryAbr),
+		"street":         traitsStringStreet,
+		"streetname":     traitsStringStreetName,
+		"streetnumber":   traitsStringStreetNumber,
+		"streetprefix":   traitsStringStreetPrefix,
+		"streetsuffix":   traitsStringStreetSuffix,
+		"city":           traitsStringCity,
+		"country":        traitsStringCountry,
+		"postcode":       traitsStringPostcode,
+		"postalcode":     traitsStringPostcode,
+	}
+
+	categoryFloat64GenericAliases = map[string]map[string]func() float64{
+		"latitude":  traitsFloat64Latitude,
+		"longitude": traitsFloat64Longitude,
 	}
 
 	categoryTimestampGenericAliases = map[string]map[string]func() time.Time{
-		"created":   traitsTimestampCreatedAt,
-		"createdat": traitsTimestampCreatedAt,
+		"created":     traitsTimestampCreatedAt,
+		"createdat":   traitsTimestampCreatedAt,
+		"release":     traitsTimestampReleaseDate,
+		"releasedate": traitsTimestampReleaseDate,
 	}
 )
 
 var (
-	traitsStringEmail        = newFallbackStringTrait(gofakeit.Email)
-	traitsStringPhone        = newFallbackStringTrait(gofakeit.Phone)
-	traitsTimestampCreatedAt = map[string]func() time.Time{"": createdAt}
+	traitsFloat64Latitude      = newFallbackFloat64Trait(gofakeit.Latitude)
+	traitsFloat64Longitude     = newFallbackFloat64Trait(gofakeit.Longitude)
+	traitsStringEmail          = newFallbackStringTrait(gofakeit.Email)
+	traitsStringPhone          = newFallbackStringTrait(gofakeit.Phone)
+	traitsTimestampCreatedAt   = map[string]func() time.Time{"": createdAt}
+	traitsTimestampReleaseDate = map[string]func() time.Time{"": releaseDate}
+	traitsStringStreet         = newFallbackStringTrait(gofakeit.Street)
+	traitsStringStreetName     = newFallbackStringTrait(gofakeit.StreetName)
+	traitsStringStreetNumber   = newFallbackStringTrait(gofakeit.StreetNumber)
+	traitsStringStreetPrefix   = newFallbackStringTrait(gofakeit.StreetPrefix)
+	traitsStringStreetSuffix   = newFallbackStringTrait(gofakeit.StreetSuffix)
+	traitsStringCity           = newFallbackStringTrait(gofakeit.City)
+	traitsStringCountry        = newFallbackStringTrait(gofakeit.Country)
+	traitsStringPostcode       = newFallbackStringTrait(gofakeit.Zip)
 )
 
 func newFallbackStringTrait(f func() string) map[string]func() string {
 	return map[string]func() string{"": f}
 }
 
+func newFallbackFloat64Trait(f func() float64) map[string]func() float64 {
+	return map[string]func() float64{"": f}
+}
+
 func createdAt() time.Time {
 	// this will make a 'created at' older than an 'updated at' column most of the time
 	return time.Now().UTC().Add(-time.Second)
+}
+
+func releaseDate() time.Time {
+	return gofakeit.GlobalFaker.DateRange(time.Date(1960, 0, 0, 0, 0, 0, 0, time.UTC), createdAt())
 }

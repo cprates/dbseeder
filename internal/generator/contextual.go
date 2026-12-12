@@ -32,8 +32,12 @@ var categoriesByType = map[reflect.Type]any{
 }
 
 func init() {
+	register(categoryStringAddressAliases)
+	register(categoryStringAnimalAliases)
 	register(categoryStringBeerAliases)
 	register(categoryNumberBeerAliases)
+	register(categoryStringCarAliases)
+	register(categoryStringMusicAliases)
 	register(categoryStringGenericAliases)
 	register(categoryTimestampGenericAliases)
 }
