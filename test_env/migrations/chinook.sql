@@ -1,6 +1,7 @@
 -- Copy from https://github.com/lerocha/chinook-database/blob/7f67772503d71ba90f19283c38e93923addb43fa/ChinookDatabase/DataSources/Chinook_PostgreSql_SerialPKs.sql#L1
 -- With the following changes:
 --   * schema changed from 'public' to 'chinook'
+--   * country type changed from VARCHAR(40) to VARCHAR(60) to accommodate large country names from gofakeit
 
 CREATE SCHEMA IF NOT EXISTS chinook;
 
@@ -28,7 +29,7 @@ CREATE TABLE chinook.customer
     address VARCHAR(70),
     city VARCHAR(40),
     state VARCHAR(40),
-    country VARCHAR(40),
+    country VARCHAR(60),
     postal_code VARCHAR(10),
     phone VARCHAR(24),
     fax VARCHAR(24),
@@ -49,7 +50,7 @@ CREATE TABLE chinook.employee
     address VARCHAR(70),
     city VARCHAR(40),
     state VARCHAR(40),
-    country VARCHAR(40),
+    country VARCHAR(60),
     postal_code VARCHAR(10),
     phone VARCHAR(24),
     fax VARCHAR(24),
@@ -72,7 +73,7 @@ CREATE TABLE chinook.invoice
     billing_address VARCHAR(70),
     billing_city VARCHAR(40),
     billing_state VARCHAR(40),
-    billing_country VARCHAR(40),
+    billing_country VARCHAR(60),
     billing_postal_code VARCHAR(10),
     total NUMERIC(10,2) NOT NULL,
     CONSTRAINT invoice_pkey PRIMARY KEY  (invoice_id)
