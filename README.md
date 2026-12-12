@@ -25,6 +25,7 @@ go install github.com/cprates/dbseeder/cmd/dbseeder@latest
 This starts PostgreSQL and creates two DBs different schemas
 * `public`: at the moment just a set of tables used mostly for test
 * `chinook`: Mimics a digital media store. Copy from [this](https://github.com/lerocha/chinook-database) repo
+* `jira`: Allegedly the DB of Atlassian JIRA, with more than 200 tables. Copy from [this](https://github.com/prisma/database-schema-examples/tree/main/postgres/jira) repo
 
 ```bash
 make dev_up
@@ -43,6 +44,14 @@ Seed `chinook`
 ```bash
 dbseeder seed \
   --cfg ./test_env/seed_chinook.yaml \
+  --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
+```
+
+Seed `jira`
+
+```bash
+dbseeder seed \
+  --cfg ./test_env/seed_jira.yaml \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 
