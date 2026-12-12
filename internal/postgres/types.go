@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -276,7 +277,8 @@ func getStringGenerator(subType ConcreteType, col *ColumnMeta) func(*ColumnMeta)
 	ctxGen := generator.Lookup[string](col.TableName, col.Name)
 	if ctxGen != nil {
 		return func(*ColumnMeta) *Value {
-			return &Value{value: ctxGen(), _type: col.TypeDef}
+			v := strings.ReplaceAll(ctxGen(), "'", "''")
+			return &Value{value: v, _type: col.TypeDef}
 		}
 	}
 
