@@ -107,6 +107,8 @@ Check the configuration below for more details and limitations.
 | `uuid[]` | A one-element array literal holding one UUID V4. |
 | `json`, `jsonb` | `{"numeric_field0": <int>}`. |
 | `enum` | One of the labels defined on that enum. |
+| `oid` | Uses `integer`/`int4` as its source |
+| `bytea` | Uses `text` as its source |
 
 Enums are the only user-defined type that is supported. Composite types, domains, ranges, and the rest of the
 PostgreSQL type catalog are not registered and will fail when a column of that type is generated.
