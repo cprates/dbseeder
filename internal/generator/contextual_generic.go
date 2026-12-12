@@ -9,55 +9,67 @@ import (
 
 var (
 	categoryStringGenericAliases = map[string]map[string]func() string{
-		// this may make sense where a column has a name uuid but the type is text
-		"uuid":           newFallbackStringTrait(uuid.NewString),
+		"artist":         traitsStringArtist,
+		"artistname":     traitsStringArtist,
+		"city":           traitsStringCity,
+		"country":        traitsStringCountry,
+		"countrycode":    newFallbackStringTrait(gofakeit.CountryAbr),
 		"email":          traitsStringEmail,
 		"emails":         traitsStringEmail,
-		"emailaddress":   traitsStringEmail,
+		"fax":            traitsStringPhone,
+		"firstname":      newFallbackStringTrait(gofakeit.FirstName),
+		"lastname":       newFallbackStringTrait(gofakeit.LastName),
 		"electronicmail": traitsStringEmail,
+		"emailaddress":   traitsStringEmail,
 		"phone":          traitsStringPhone,
 		"phoneaddress":   traitsStringPhone,
 		"phonenumber":    traitsStringPhone,
-		"countrycode":    newFallbackStringTrait(gofakeit.CountryAbr),
 		"street":         traitsStringStreet,
 		"streetname":     traitsStringStreetName,
 		"streetnumber":   traitsStringStreetNumber,
 		"streetprefix":   traitsStringStreetPrefix,
 		"streetsuffix":   traitsStringStreetSuffix,
-		"city":           traitsStringCity,
-		"country":        traitsStringCountry,
-		"postcode":       traitsStringPostcode,
-		"postalcode":     traitsStringPostcode,
+		// this may make sense where a column has a name uuid but the type is text
+		"uuid":       newFallbackStringTrait(uuid.NewString),
+		"postalcode": traitsStringPostcode,
+		"postcode":   traitsStringPostcode,
 	}
 
 	categoryFloat64GenericAliases = map[string]map[string]func() float64{
-		"latitude":  traitsFloat64Latitude,
-		"longitude": traitsFloat64Longitude,
+		"latitude":  newFallbackFloat64Trait(gofakeit.Latitude),
+		"longitude": newFallbackFloat64Trait(gofakeit.Longitude),
 	}
 
 	categoryTimestampGenericAliases = map[string]map[string]func() time.Time{
+		"birthdate":   traitsTimestampBirthDate,
 		"created":     traitsTimestampCreatedAt,
 		"createdat":   traitsTimestampCreatedAt,
+		"dob":         traitsTimestampBirthDate,
 		"release":     traitsTimestampReleaseDate,
 		"releasedate": traitsTimestampReleaseDate,
 	}
 )
 
 var (
-	traitsFloat64Latitude      = newFallbackFloat64Trait(gofakeit.Latitude)
-	traitsFloat64Longitude     = newFallbackFloat64Trait(gofakeit.Longitude)
-	traitsStringEmail          = newFallbackStringTrait(gofakeit.Email)
-	traitsStringPhone          = newFallbackStringTrait(gofakeit.Phone)
+	traitsStringArtist = map[string]func() string{
+		"name": gofakeit.Name,
+
+		"": gofakeit.Name,
+	}
+	traitsStringCity         = newFallbackStringTrait(gofakeit.City)
+	traitsStringCountry      = newFallbackStringTrait(gofakeit.Country)
+	traitsStringEmail        = newFallbackStringTrait(gofakeit.Email)
+	traitsStringPhone        = newFallbackStringTrait(gofakeit.Phone)
+	traitsStringStreet       = newFallbackStringTrait(gofakeit.Street)
+	traitsStringStreetName   = newFallbackStringTrait(gofakeit.StreetName)
+	traitsStringStreetNumber = newFallbackStringTrait(gofakeit.StreetNumber)
+	traitsStringStreetPrefix = newFallbackStringTrait(gofakeit.StreetPrefix)
+	traitsStringStreetSuffix = newFallbackStringTrait(gofakeit.StreetSuffix)
+	traitsStringPostcode     = newFallbackStringTrait(gofakeit.Zip)
+
 	traitsTimestampCreatedAt   = map[string]func() time.Time{"": createdAt}
 	traitsTimestampReleaseDate = map[string]func() time.Time{"": releaseDate}
-	traitsStringStreet         = newFallbackStringTrait(gofakeit.Street)
-	traitsStringStreetName     = newFallbackStringTrait(gofakeit.StreetName)
-	traitsStringStreetNumber   = newFallbackStringTrait(gofakeit.StreetNumber)
-	traitsStringStreetPrefix   = newFallbackStringTrait(gofakeit.StreetPrefix)
-	traitsStringStreetSuffix   = newFallbackStringTrait(gofakeit.StreetSuffix)
-	traitsStringCity           = newFallbackStringTrait(gofakeit.City)
-	traitsStringCountry        = newFallbackStringTrait(gofakeit.Country)
-	traitsStringPostcode       = newFallbackStringTrait(gofakeit.Zip)
+	traitsTimestampBirthDate   = map[string]func() time.Time{"": birthDate}
 )
 
 func newFallbackStringTrait(f func() string) map[string]func() string {
@@ -75,4 +87,8 @@ func createdAt() time.Time {
 
 func releaseDate() time.Time {
 	return gofakeit.GlobalFaker.DateRange(time.Date(1960, 0, 0, 0, 0, 0, 0, time.UTC), createdAt())
+}
+
+func birthDate() time.Time {
+	return gofakeit.GlobalFaker.DateRange(time.Date(1926, 0, 0, 0, 0, 0, 0, time.UTC), createdAt())
 }
