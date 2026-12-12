@@ -39,7 +39,7 @@ dbseeder seed \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 
-Seed `chinook`
+Seed `chinook` without config
 
 ```bash
 dbseeder seed \
@@ -47,11 +47,18 @@ dbseeder seed \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 
+Or with tuned config
+```bash
+dbseeder seed \
+  --cfg ./test_env/seed_chinook.yaml \
+  --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
+```
+
 Seed `jira`
 
 ```bash
 dbseeder seed \
-  --schema jira \
+  --cfg ./test_env/seed_jira.yaml \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 

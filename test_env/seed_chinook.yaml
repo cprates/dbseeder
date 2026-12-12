@@ -1,0 +1,24 @@
+---
+# use 'dbseeder gofakeit --list' to look for more contextual generators like state, songgenre and price
+schema: chinook
+tables:
+  - name: employee
+    columns:
+      - name: state
+        goFakeit:
+          name: state
+  - name: genre
+    columns:
+      - name: name
+        goFakeit:
+          name: songgenre
+  - name: track
+    columns:
+      - name: unit_price
+        goFakeit:
+          name: price
+          params:
+            - name: min
+              value: 1
+            - name: max
+              value: 20
