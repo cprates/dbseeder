@@ -17,29 +17,35 @@ speed is not the main goal.
 
 ```bash
 go install github.com/cprates/dbseeder/cmd/dbseeder@latest
+```
+
+
+## Try it on 'real' DBs
+
+This starts PostgreSQL and creates two DBs different schemas
+* `public`: at the moment just a set of tables used mostly for test
+* `chinook`: Mimics a digital media store. Copy from [this](https://github.com/lerocha/chinook-database) repo
+
+```bash
+make dev_up
+```
+
+Seed `public`
+
+```bash
 dbseeder seed \
   --cfg ./test_env/seed_cfg.yaml \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 
-
-## Run from source
+Seed `chinook`
 
 ```bash
-git clone https://github.com/cprates/dbseeder.git
-cd dbseeder
-go run ./cmd/dbseeder seed \
-  --cfg ./test_env/seed_cfg.yaml \
+dbseeder seed \
+  --cfg ./test_env/seed_chinook.yaml \
   --conn-str 'postgres://postgres:password@localhost:5432/testdb?sslmode=disable'
 ```
 
-
-## Try it locally
-
-Execute the command below to start a local Postgres and seed the DB with one the commands above.
-```bash
-make dev_up
-```
 
 ### Generated data
 
