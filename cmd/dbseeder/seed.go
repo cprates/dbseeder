@@ -39,6 +39,11 @@ func seedCommand() *cli.Command {
 					return nil
 				},
 			},
+			&cli.StringFlag{
+				Name:     "schema",
+				Usage:    "Schema to seed. Overridden by --cfg",
+				Required: false,
+			},
 		},
 		Action: seed,
 	}
@@ -79,7 +84,9 @@ func loadSeedCfg(cmd *cli.Command) (config.Seeder, error) {
 	}
 
 	// load default config
-	cfg := config.Seeder{}
+	cfg := config.Seeder{
+		Schema: cmd.String("schema"),
+	}
 	_ = cfg.Validate()
 
 	return cfg, nil
