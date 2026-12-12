@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/cprates/dbseeder/internal/generator"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/stretchr/testify/require"
 )
@@ -210,4 +211,24 @@ func TestTypeFixedLenChar_GenVal(t *testing.T) {
 		val := typ.GenVal(&ColumnMeta{MaxLen: sql.NullInt32{Int32: 3}})
 		require.Len(t, val.Val(), 3)
 	}
+}
+
+func TestGetStringGenerator(t *testing.T) {
+	cMeta := &ColumnMeta{
+		TableName: "testtable",
+		Name:      "testcolumn",
+	}
+	generator.RegisterTest(
+		map[string]map[string]func() string{
+			"testtable": map[string]func() string{
+				"testcolumn": func() string {
+					return "don't"
+				},
+			},
+		},
+	)
+
+	vF := getStringGenerator(typeText{maxLen: 20}, cMeta)
+	v := vF(nil)
+	require.Equal(t, "'don''t'", v.String())
 }

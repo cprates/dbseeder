@@ -42,6 +42,11 @@ func init() {
 	register(categoryTimestampGenericAliases)
 }
 
+// RegisterTest must be used for tests only.
+func RegisterTest[C BucketKey](aliases map[string]map[string]func() C) {
+	register(aliases)
+}
+
 func add[C BucketKey](cat, trait string, fn func() C) {
 	b := categoriesByType[reflect.TypeFor[C]()].(bucket[C])
 	traits, ok := b[cat]
