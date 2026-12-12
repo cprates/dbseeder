@@ -56,7 +56,7 @@ dbseeder seed \
 ```
 
 
-### Generated data
+## Generated data
 
 It can be
 * Contextual (default) based on table name, column name and column type
