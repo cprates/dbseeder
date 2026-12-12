@@ -177,6 +177,7 @@ func newTypeMap() typeMap {
 		pgtype.NumericOID:      baseType{pgtype.NumericOID, typeNumeric{}},
 		pgtype.JSONOID:         baseType{pgtype.JSONOID, typeJSON{}},
 		pgtype.JSONBOID:        baseType{pgtype.JSONBOID, typeJSONB{}},
+		pgtype.OIDOID:          baseType{pgtype.Int4OID, typeInt4{}},
 	}
 }
 
