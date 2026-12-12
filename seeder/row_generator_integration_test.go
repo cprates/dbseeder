@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	TestsSchema = "public"
+	defaultTestSchema = "public"
 )
 
 func TestGenValues(t *testing.T) {
@@ -526,15 +526,15 @@ func TestGenValues(t *testing.T) {
 			psql := setupPgTest(t, test.dbSetup)
 			if len(test.tables) > 0 {
 				for _, table := range test.tables {
-					_, err := psql.GetTable(context.Background(), TestsSchema, table)
+					_, err := psql.GetTable(context.Background(), defaultTestSchema, table)
 					require.NoError(t, err)
 				}
 			} else {
-				_, err := psql.GetTable(context.Background(), TestsSchema, "genvaluestable")
+				_, err := psql.GetTable(context.Background(), defaultTestSchema, "genvaluestable")
 				require.NoError(t, err)
 			}
 
-			expr, err := postgres.Parse(t.Context(), psql.inspector.TableWithSchema, test.sqlFilter)
+			expr, err := postgres.Parse(t.Context(), psql.inspector.TableWithSchema, defaultTestSchema, test.sqlFilter)
 			require.NoError(t, err)
 			vc := NewRowGenerator(logger.NewNullLogger(), expr, psql.getTableColumnsAdapter(t.Context()))
 			for range 100 {
@@ -675,21 +675,21 @@ func TestGenValuesRanges(t *testing.T) {
 	for _, test := range testsSet {
 		t.Run(test.description, func(t *testing.T) {
 			psql := setupPgTest(t, test.dbSetup)
-			_, err := psql.GetTable(t.Context(), TestsSchema, test.table)
+			_, err := psql.GetTable(t.Context(), defaultTestSchema, test.table)
 			require.NoError(t, err)
 
-			expr, err := postgres.Parse(t.Context(), psql.inspector.TableWithSchema, test.sqlFilter)
+			expr, err := postgres.Parse(t.Context(), psql.inspector.TableWithSchema, defaultTestSchema, test.sqlFilter)
 			require.NoError(t, err)
 			vc := NewRowGenerator(logger.NewNullLogger(), expr, psql.getTableColumnsAdapter(t.Context()))
 			for range 200 {
 				rowSet := vc.Gen()
 				require.Len(t, rowSet, 1)
-				row := rowSet.GetForTable(TestsSchema + "." + test.table)
+				row := rowSet.GetForTable(defaultTestSchema + "." + test.table)
 				test.run(t, row)
 				if test.skipEval {
 					continue
 				}
-				require.True(t, expr.Eval(map[string]ir.Row{TestsSchema + "." + test.table: seederToParserRow(row)}))
+				require.True(t, expr.Eval(map[string]ir.Row{defaultTestSchema + "." + test.table: seederToParserRow(row)}))
 			}
 		})
 	}
@@ -699,7 +699,7 @@ func setupPgTest(t *testing.T, q string) *Postgres {
 	t.Helper()
 
 	db := getDB(t)
-	insp := postgres.NewInspector(db)
+	insp := postgres.NewInspector(defaultTestSchema, db)
 	if q != "" {
 		exec(t, db, q)
 	}

@@ -31,7 +31,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition equal", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 = cj2.c1;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "conditional_joins_1", "c1"),
@@ -43,7 +43,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition not equal", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 <> cj2.c1;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.NotEqual(
 			ir.NewOperandColumn("public", "conditional_joins_1", "c1"),
@@ -55,7 +55,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition lt", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 < cj2.c1;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.LT(
 			ir.NewOperandColumn("public", "conditional_joins_1", "c1"),
@@ -67,7 +67,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition le", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 <= cj2.c1;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.LE(
 			ir.NewOperandColumn("public", "conditional_joins_1", "c1"),
@@ -79,7 +79,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition gt", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 > cj2.c1;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.GT(
 			ir.NewOperandColumn("public", "conditional_joins_1", "c1"),
@@ -91,7 +91,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition ge", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 >= cj2.c1;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.GE(
 			ir.NewOperandColumn("public", "conditional_joins_1", "c1"),
@@ -103,7 +103,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition with and", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 = cj2.c1 AND cj1.c2 = cj2.c3;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.Equal(
@@ -121,7 +121,7 @@ CREATE TABLE conditional_joins_2 (
 	t.Run("condition with or", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := "SELECT * FROM conditional_joins_1 as cj1 JOIN conditional_joins_2 cj2 ON cj1.c1 = cj2.c1 OR cj1.c2 = cj2.c3;"
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Or(
 			ir.Equal(
@@ -173,7 +173,7 @@ JOIN multiple_joins_2 mj2 ON multiple_joins_1.c1 = mj2.c1
 JOIN multiple_joins_3 mj3 ON mj2.c1 = mj3.c1
 JOIN multiple_joins_4 ON multiple_joins_4.c1 = multiple_joins_1.id
 ;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.And(
@@ -240,7 +240,7 @@ SELECT * FROM where_1 WHERE
 	c3 IS NULL AND
 	c4 IS NOT NULL
 ;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		// probably should break this down one of these days...
 		expectedExpr := ir.Or(
@@ -325,7 +325,7 @@ SELECT * FROM where_1 WHERE
 	t.Run("is null", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := `SELECT * FROM where_1 WHERE c1 IS NULL;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "where_1", "c1"),
@@ -337,7 +337,7 @@ SELECT * FROM where_1 WHERE
 	t.Run("is not null", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := `SELECT * FROM where_1 WHERE c1 IS NOT NULL;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.NotEqual(
 			ir.NewOperandColumn("public", "where_1", "c1"),
@@ -349,7 +349,7 @@ SELECT * FROM where_1 WHERE
 	t.Run("bool assertion on single column", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := `SELECT * FROM where_1 WHERE c3;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "where_1", "c3"),
@@ -366,7 +366,7 @@ SELECT * FROM where_1
 WHERE c1 IN (
 	SELECT id FROM where_2 WHERE c1 = 42
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.Equal(
@@ -389,7 +389,7 @@ SELECT * FROM where_1
 WHERE c1 NOT IN (
 	SELECT id FROM where_2 WHERE c1 = 42
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Not(
 			ir.And(
@@ -414,7 +414,7 @@ SELECT * FROM where_1
 WHERE (c1, c2) IN (
 	SELECT id, c1 FROM where_2 WHERE c1 = 42
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.And(
@@ -442,7 +442,7 @@ SELECT * FROM where_1
 WHERE (42, 24) IN (
 	SELECT id, c1 FROM where_2 WHERE c1 = 42
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.And(
@@ -469,7 +469,7 @@ WHERE (42, 24) IN (
 SELECT * FROM where_1
 WHERE (c1, c2) IN ((1, 2), (3, 4))
 ;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Or(
 			ir.And(
@@ -502,7 +502,7 @@ WHERE (c1, c2) IN ((1, 2), (3, 4))
 SELECT * FROM where_1
 WHERE (c1, c2) NOT IN ((1, 2), (3, 4))
 ;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Not(
 			ir.Or(
@@ -537,7 +537,7 @@ WHERE (c1, c2) NOT IN ((1, 2), (3, 4))
 SELECT * FROM where_1
 WHERE c1 IN (1, 2, 3)
 ;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Or(
 			ir.Or(
@@ -566,7 +566,7 @@ SELECT * FROM where_1
 WHERE (c1, c2) IN (
 	SELECT (id, c1) FROM where_2 WHERE c1 = 42
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.And(
@@ -596,7 +596,7 @@ WHERE c1 IN (
 ) AND c2 IN (
 	SELECT id FROM where_3 WHERE c1 = 24
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.And(
@@ -632,7 +632,7 @@ WHERE c1 IN (
 ) OR c2 IN (
 	SELECT id FROM where_3 WHERE c1 = 24
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Or(
 			ir.And(
@@ -668,7 +668,7 @@ WHERE c1 IN (
 ) AND c2 NOT IN (
 	SELECT id FROM where_3 WHERE c1 = 24
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.And(
@@ -704,7 +704,7 @@ SELECT * FROM where_1
 WHERE EXISTS (
 	SELECT 1 FROM where_2 WHERE c1 = where_1.c4
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "where_2", "c1"),
@@ -720,7 +720,7 @@ SELECT * FROM where_1
 WHERE id = c1 AND EXISTS (
 	SELECT 1 FROM where_2 WHERE c1 = where_1.c4
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.Equal(
@@ -742,7 +742,7 @@ SELECT * FROM where_1
 WHERE id = c1 AND NOT EXISTS (
 	SELECT 1 FROM where_2 WHERE c1 = where_1.c4
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.Equal(
@@ -768,7 +768,7 @@ WHERE EXISTS (
 ) AND EXISTS (
 	SELECT id FROM where_3 WHERE c1 = 24
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.Equal(
@@ -792,7 +792,7 @@ WHERE EXISTS (
 ) OR EXISTS (
 	SELECT id FROM where_3 WHERE c1 = 24
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Or(
 			ir.Equal(
@@ -816,7 +816,7 @@ WHERE EXISTS (
 ) AND NOT EXISTS (
 	SELECT id FROM where_3 WHERE c1 = 24
 );`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.And(
 			ir.Equal(
@@ -849,7 +849,7 @@ CREATE TABLE cast_test (
 	t.Run("constant cast a null", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := `SELECT * FROM cast_test WHERE c3 = NULL::integer;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "cast_test", "c3"),
@@ -861,7 +861,7 @@ CREATE TABLE cast_test (
 	t.Run("constant cast to correct value type", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := `SELECT * FROM cast_test WHERE c2 = true::boolean;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "cast_test", "c2"),
@@ -873,7 +873,7 @@ CREATE TABLE cast_test (
 	t.Run("constant cast from a different type", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := `SELECT * FROM cast_test WHERE c1 = 42::text;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "cast_test", "c1"),
@@ -885,7 +885,7 @@ CREATE TABLE cast_test (
 	t.Run("column cast from a different type", func(t *testing.T) {
 		inspect := setupTest(t, setupQ)
 		q := `SELECT * FROM cast_test WHERE c1 = c3::text;`
-		expr, err := Parse(context.Background(), inspect.TableWithSchema, q)
+		expr, err := Parse(context.Background(), inspect.TableWithSchema, defaultTestSchema, q)
 		require.NoError(t, err)
 		expectedExpr := ir.Equal(
 			ir.NewOperandColumn("public", "cast_test", "c1"),

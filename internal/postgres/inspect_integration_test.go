@@ -16,6 +16,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const (
+	defaultTestSchema = "public"
+)
+
 func TestGetTableMetadata_UnknownTableOrNoColumnsErrors(t *testing.T) {
 	t.Parallel()
 
@@ -35,7 +39,7 @@ CREATE TABLE $name (
 	id integer PRIMARY KEY,
 	c1 integer
 );`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	td, err := psql.Table(context.Background(), table)
 	require.NoError(t, err)
 
@@ -71,7 +75,7 @@ CREATE TABLE $name (
 	c1 text,
 	PRIMARY KEY (id, c1)
 );`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	td, err := psql.Table(context.Background(), table)
 	require.NoError(t, err)
 
@@ -163,7 +167,7 @@ CREATE TABLE $name (
 	id integer,
 	c1 integer REFERENCES $name_child (idc)
 );`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	td, err := psql.Table(context.Background(), table)
 	require.NoError(t, err)
 
@@ -195,7 +199,7 @@ CREATE TABLE $name (
 	c2 text,
 	FOREIGN KEY (c1, c2) REFERENCES $name_child
 );`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	td, err := psql.Table(context.Background(), table)
 	require.NoError(t, err)
 
@@ -230,7 +234,7 @@ CREATE TABLE $name (
 	c1 integer REFERENCES $name_child1,
 	c2 integer REFERENCES $name_child2
 );`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	td, err := psql.Table(context.Background(), table)
 	require.NoError(t, err)
 
@@ -264,7 +268,7 @@ CREATE TABLE $name (
 CREATE UNIQUE INDEX gtd_unique_indexes_idx1 ON $name (id);
 CREATE UNIQUE INDEX gtd_unique_indexes_idx2 ON $name (id, c1);
 CREATE UNIQUE INDEX gtd_unique_indexes_partial_idx3 ON $name (deleted_at) WHERE (deleted_at != NULL AND c1 = c4);`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	td, err := psql.Table(context.Background(), table)
 	require.NoError(t, err)
 
@@ -358,7 +362,7 @@ CREATE TABLE $name (
     c3 numeric,
     CHECK (c2 > c1 AND c3 > c2)
 );`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	td, err := psql.Table(context.Background(), table)
 	require.NoError(t, err)
 
@@ -396,10 +400,10 @@ CREATE TABLE $name (
 	c2 td_custom_enum2,
 	c3 text
 );`
-	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", DefaultSchema+"."+table))
+	psql := setupTest(t, strings.ReplaceAll(setupQ, "$name", defaultTestSchema+"."+table))
 	ctx := context.Background()
-	err := psql.getCustomTypes(ctx, DefaultSchema)
-	columns, err := psql.getColumns(ctx, TableName{schema: DefaultSchema, name: table})
+	err := psql.getCustomTypes(ctx, defaultTestSchema)
+	columns, err := psql.getColumns(ctx, TableName{schema: defaultTestSchema, name: table})
 	require.NoError(t, err)
 	require.Len(t, columns, 3)
 
@@ -435,9 +439,9 @@ DROP TABLE IF EXISTS $name;
 CREATE TABLE $name (
 	id integer PRIMARY KEY,
 	c1 integer REFERENCES $name
-);`, "$name", DefaultSchema+"."+table))
+);`, "$name", defaultTestSchema+"."+table))
 
-	cons, err := psql.getTableConstraints(context.Background(), TableName{schema: DefaultSchema, name: table})
+	cons, err := psql.getTableConstraints(context.Background(), TableName{schema: defaultTestSchema, name: table})
 	require.NoError(t, err)
 	slices.SortFunc(cons, func(a, b *ConstraintMeta) int {
 		if a.Name < b.Name {
@@ -497,9 +501,9 @@ CREATE TABLE $name (
     c1 integer REFERENCES $name_child2,
     c2 text,
     PRIMARY KEY (id, c1)
-);`, "$name", DefaultSchema+"."+table))
+);`, "$name", defaultTestSchema+"."+table))
 
-	cons, err := psql.getTableConstraints(context.Background(), TableName{schema: DefaultSchema, name: table})
+	cons, err := psql.getTableConstraints(context.Background(), TableName{schema: defaultTestSchema, name: table})
 	require.NoError(t, err)
 	slices.SortFunc(cons, func(a, b *ConstraintMeta) int {
 		if a.Name < b.Name {
@@ -607,7 +611,7 @@ CREATE TABLE $name_1 (
 func setupTest(t *testing.T, q string) *Inspector {
 	t.Helper()
 
-	insp := NewInspector(getDB(t))
+	insp := NewInspector(defaultTestSchema, getDB(t))
 	if q != "" {
 		exec(t, insp.db, q)
 	}
