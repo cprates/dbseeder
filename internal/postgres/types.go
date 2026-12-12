@@ -178,6 +178,7 @@ func newTypeMap() typeMap {
 		pgtype.JSONOID:         baseType{pgtype.JSONOID, typeJSON{}},
 		pgtype.JSONBOID:        baseType{pgtype.JSONBOID, typeJSONB{}},
 		pgtype.OIDOID:          baseType{pgtype.Int4OID, typeInt4{}},
+		pgtype.ByteaOID:        baseType{pgtype.VarcharOID, typeText{maxLen: 20}},
 	}
 }
 
