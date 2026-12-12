@@ -407,7 +407,7 @@ func nodeToBetOperand(qCtx *queryContext, node nodes.Node) ir.Operand {
 		if schema == "" {
 			schema = qCtx.schema
 		}
-		schema, tableName := qCtx.lookupColumn(colID.Schema, colID.TableOrAlias, colID.Name)
+		schema, tableName := qCtx.lookupColumn(schema, colID.TableOrAlias, colID.Name)
 		return ir.NewOperandColumn(schema, tableName, colID.Name)
 	case *nodes.A_Const:
 		if operand.Isnull {
