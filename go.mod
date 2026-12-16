@@ -1,9 +1,9 @@
 module github.com/cprates/dbseeder
 
-go 1.26.10
+go 1.26.11
 
 require (
-	github.com/brianvoe/gofakeit/v7 v7.18.9
+	github.com/brianvoe/gofakeit/v7 v7.19.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.8.0
 	github.com/jmoiron/sqlx v1.4.0
