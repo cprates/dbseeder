@@ -29,6 +29,7 @@ var (
 		"streetnumber":   traitsStringStreetNumber,
 		"streetprefix":   traitsStringStreetPrefix,
 		"streetsuffix":   traitsStringStreetSuffix,
+		"telephone":      traitsStringPhone,
 		// this may make sense where a column has a name uuid but the type is text
 		"uuid":       newFallbackStringTrait(uuid.NewString),
 		"postalcode": traitsStringPostcode,

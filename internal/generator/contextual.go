@@ -38,6 +38,8 @@ func init() {
 	register(categoryNumberBeerAliases)
 	register(categoryStringCarAliases)
 	register(categoryStringMusicAliases)
+	register(categoryStringPersonAliases)
+	register(categoryNumberPersonAliases)
 	register(categoryStringGenericAliases)
 	register(categoryTimestampGenericAliases)
 }
@@ -88,10 +90,25 @@ func Lookup[C BucketKey](table, column string) func() C {
 		if fallback, ok := traits[""]; ok {
 			return fallback
 		}
+
 		return nil
 	}
 
-	return lookupGenerator(columnKW, traits)
+	f := lookupGenerator(columnKW, traits)
+	if f == nil {
+		// found a category but not a trait. Lookup the generic traits
+		traits = lookupTraits(b, columnKW)
+		if traits == nil {
+			return nil
+		}
+		if fallback, ok := traits[""]; ok {
+			return fallback
+		}
+
+		return nil
+	}
+
+	return f
 }
 
 func lookupTraits[C BucketKey](b bucket[C], kw keyword) map[string]func() C {
